@@ -196,7 +196,7 @@
         <h3 data-l="de">Olga weiß, wo sie anfängt</h3>
         <p data-l="en">The queue isn't sorted by arrival time but by the rule: suspected fraud first, then high risk, then the oldest. Olga starts her shift and sees what matters most right away.</p>
         <p data-l="de">Die Warteschlange ist nicht nach Eingang sortiert, sondern nach der Regel: zuerst Betrugsverdacht, dann hohes Risiko, dann die ältesten. Olga beginnt ihre Schicht und sieht sofort das Wichtigste.</p></div>
-      <div class="stage"><img class="shot" data-src="case-immotion/01-queue.png" alt="Queue with priority"></div>
+      <div class="stage"><img class="shot" data-src="01-queue.png" alt="Queue with priority"></div>
     </div>
 
     <div class="moment flip">
@@ -205,7 +205,7 @@
         <h3 data-l="de">Die KI bereitet vor, Olga entscheidet</h3>
         <p data-l="en">The system highlights suspicious signals and explains why they look suspicious. But a human presses the button: the hint helps, it doesn't replace the decision.</p>
         <p data-l="de">Das System markiert verdächtige Signale und erklärt, warum sie verdächtig sind. Aber den Knopf drückt ein Mensch: Der Hinweis hilft, er ersetzt die Entscheidung nicht.</p></div>
-      <div class="stage"><img class="shot" data-src="case-immotion/02-risk.png" alt="Risk card with AI hint"></div>
+      <div class="stage"><img class="shot" data-src="02-risk.png" alt="Risk card with AI hint"></div>
     </div>
 
     <div class="moment">
@@ -214,7 +214,7 @@
         <h3 data-l="de">Der Inserent weiß, was zu korrigieren ist</h3>
         <p data-l="en">A listing can only be rejected with a reason and a comment. Instead of a flat “rejected”, the owner gets clear instructions.</p>
         <p data-l="de">Ein Inserat lässt sich nur mit Grund und Kommentar ablehnen. Statt eines knappen „abgelehnt“ bekommt der Inserent eine klare Anleitung.</p></div>
-      <div class="stage"><img class="shot" data-src="case-immotion/03-reject.png" alt="Rejection with a reason"></div>
+      <div class="stage"><img class="shot" data-src="03-reject.png" alt="Rejection with a reason"></div>
     </div>
 
     <div class="moment flip">
@@ -223,7 +223,7 @@
         <h3 data-l="de">Nicht alles von vorn prüfen</h3>
         <p data-l="en">When an owner resubmits, Olga sees only what has changed. The second review becomes short.</p>
         <p data-l="de">Reicht der Inserent erneut ein, sieht Olga nur, was sich geändert hat. Die zweite Prüfung wird kurz.</p></div>
-      <div class="stage"><img class="shot" data-src="case-immotion/04-changes.png" alt="What changed after resubmission"></div>
+      <div class="stage"><img class="shot" data-src="04-changes.png" alt="What changed after resubmission"></div>
     </div>
 
     <div class="moment">
@@ -232,7 +232,7 @@
         <h3 data-l="de">Schnell, aber sicher</h3>
         <p data-l="en">Similar listings can be handled together. After a bulk action there are a few seconds to undo it — a mistake across dozens of listings is expensive.</p>
         <p data-l="de">Ähnliche Inserate lassen sich gemeinsam bearbeiten. Nach einer Massenaktion bleiben einige Sekunden zum Rückgängigmachen – ein Fehler bei Dutzenden Inseraten kostet viel.</p></div>
-      <div class="stage"><img class="shot" data-src="case-immotion/05-bulk.png" alt="Bulk actions and undo"></div>
+      <div class="stage"><img class="shot" data-src="05-bulk.png" alt="Bulk actions and undo"></div>
     </div>
   </section>
 
@@ -244,8 +244,8 @@
       <p style="max-width:760px" data-l="en">Sign-in and code errors, activity log, owner profile, analytics, listings. Sign-in uses the brand colours on purpose, like a shop window. The workspace is calm and light, because it's a tool for a whole shift. <span class="todo">[check this is intended]</span></p>
       <p style="max-width:760px" data-l="de">Anmeldung und Codefehler, Aktivitätsprotokoll, Inserentenprofil, Analytics, Inseratsliste. Die Anmeldung trägt bewusst die Markenfarben, wie ein Schaufenster. Der Arbeitsbereich ist ruhig und hell, denn er ist ein Werkzeug für eine ganze Schicht. <span class="todo">[prüfen, ob so gedacht]</span></p>
       <div class="grid" id="grid"></div>
-      <div class="wide"><img class="shot" data-src="case-immotion/userflow.png" alt="Userflow"></div>
-      <div class="wide"><img class="shot" data-src="case-immotion/ui-kit.png" alt="UI kit"></div>
+      <div class="wide"><img class="shot" data-src="userflow.png" alt="Userflow"></div>
+      <div class="wide"><img class="shot" data-src="ui-kit.png" alt="UI kit"></div>
     </div>
   </section>
 
@@ -284,7 +284,7 @@ const GRID = 8;
 const grid = document.getElementById('grid');
 for (let i = 1; i <= GRID; i++) {
   const img = document.createElement('img'); img.className = 'shot';
-  img.dataset.src = 'case-immotion/grid-' + String(i).padStart(2, '0') + '.png'; img.alt = 'Screen ' + i;
+  img.dataset.src = 'grid-' + String(i).padStart(2, '0') + '.png'; img.alt = 'Screen ' + i;
   grid.appendChild(img);
 }
 document.querySelectorAll('img[data-src]').forEach(img => {
