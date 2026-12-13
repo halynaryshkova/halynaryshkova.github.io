@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immotion — case study · Halyna Ryshkova</title>
+<style>
+  /* Шрифти — тимчасові. Коли Галя обере, вкладемо файли й замінимо лише ці дві змінні. */
+  :root {
+    --f-display: 'Magneta', Georgia, serif;
+    --f-text: system-ui, 'Segoe UI', sans-serif;
+    --bg: #070B14; --ink: #D6DEEC; --mute: #8FA3C0; --line: #1C2740;
+    --brand: #FF5224; --violet: #C13DEB; --pink: #F472B6;
+    --m: 72px;   /* поле сторінки, як на головній */
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.6 var(--f-text); }
+  a { color: inherit; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--m); }
+
+  /* мови: кожен текст є двічі (data-l="en" / data-l="de"), показуємо одну */
+  html[lang="en"] [data-l="de"], html[lang="de"] [data-l="en"] { display: none !important; }
+  .langs { display: flex; gap: 4px; }
+  .langs button { font: inherit; color: var(--mute); background: none; border: 0; padding: 2px 6px; cursor: pointer; }
+  .langs button:hover { color: var(--ink); }
+  html[lang="en"] .langs [data-set="en"], html[lang="de"] .langs [data-set="de"] { color: var(--ink); border-bottom: 1px solid var(--brand); }
+
+  /* чернетка: місця, які Галя має перевірити або дописати */
+  .todo { background: none; color: inherit; border-bottom: 1px dashed var(--brand); }
+  body.clean .todo { border: 0; }
+  #draft { position: fixed; right: 16px; bottom: 14px; z-index: 5; font: 12px ui-monospace, Consolas, monospace; color: var(--mute); background: rgba(13,22,38,.8); border: 1px solid #24324a; border-radius: 3px; padding: 7px 10px; cursor: pointer; }
+
+  /* верх */
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; font-size: 14px; color: var(--mute); }
+  .top a { text-decoration: none; }
+  .top a:hover { color: var(--ink); }
+  .top .right { display: flex; gap: 28px; align-items: center; }
+
+  /* обкладинка */
+  .cover { position: relative; aspect-ratio: 1440 / 900; border-radius: 6px; overflow: hidden; }
+  .cover canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* вступ */
+  .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; padding: 72px 0 96px; border-bottom: 1px solid var(--line); }
+  .intro h1 { margin: 0; font: 400 96px/1 var(--f-display); color: var(--ink); letter-spacing: -.01em; }
+  .intro .lead { margin: 0 0 32px; font-size: 24px; line-height: 1.45; }
+  .meta { display: grid; grid-template-columns: repeat(2, auto); gap: 8px 32px; justify-content: start; margin: 0; font-size: 15px; }
+  .meta dt { color: var(--mute); }
+  .meta dd { margin: 0; }
+
+  /* текстові секції */
+  section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  .sec { display: grid; grid-template-columns: 300px 1fr; gap: 72px; }
+  .label { font-size: 14px; color: var(--mute); letter-spacing: .04em; text-transform: uppercase; }
+  .label b { color: var(--brand); font-weight: 400; margin-right: 10px; }
+  .body { max-width: 760px; }
+  .body p { margin: 0 0 20px; }
+  h2 { margin: 0 0 28px; font: 400 48px/1.1 var(--f-display); }
+
+  .personas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
+  .persona { border: 1px solid var(--line); border-radius: 6px; padding: 28px; }
+  .persona h3 { margin: 0 0 4px; font: 400 28px/1.2 var(--f-display); }
+  .persona .who { color: var(--mute); font-size: 15px; margin-bottom: 18px; }
+  .persona p { margin: 0 0 10px; font-size: 16px; }
+  .persona p span.k { color: var(--mute); }
+
+  .rule { margin-top: 40px; font: 400 40px/1.2 var(--f-display); }
+  .rule i { font-style: normal; color: var(--mute); padding: 0 .3em; }
+
+  /* ключові моменти: екран на градієнті обкладинки + одна думка */
+  .moment { display: grid; grid-template-columns: 1fr 1.6fr; gap: 72px; align-items: center; padding: 72px 0; }
+  .moment.flip { grid-template-columns: 1.6fr 1fr; }
+  .moment.flip .say { order: 2; }
+  .say .num { font: 400 15px var(--f-text); color: var(--pink); margin-bottom: 18px; }
+  .say h3 { margin: 0 0 20px; font: 400 40px/1.15 var(--f-display); }
+  .say p { margin: 0; color: var(--ink); }
+  .stage { position: relative; border-radius: 6px; overflow: hidden; padding: 6% 7%;
+    background:
+      radial-gradient(60% 70% at 85% 15%, rgba(193,61,235,.55), transparent 70%),
+      radial-gradient(60% 70% at 15% 10%, rgba(75,31,224,.6), transparent 70%),
+      radial-gradient(55% 60% at 20% 100%, rgba(244,114,182,.45), transparent 70%),
+      radial-gradient(45% 50% at 85% 90%, rgba(253,230,138,.25), transparent 70%),
+      #1A1033; }
+
+  /* знімки екранів: якщо файлу ще нема — видно пунктирне місце з назвою файлу */
+  .shot { display: block; width: 100%; border-radius: 6px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+  .ph { display: flex; align-items: center; justify-content: center; text-align: center; aspect-ratio: 16 / 10; width: 100%;
+    border: 1px dashed rgba(214,222,236,.35); border-radius: 6px; color: rgba(214,222,236,.6); font: 13px/1.5 ui-monospace, Consolas, monospace; padding: 12px; }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 40px; }
+  .wide { margin-top: 40px; }
+
+  .next { display: flex; justify-content: space-between; align-items: baseline; padding: 96px 0 120px; }
+  .next a { font: 400 56px/1 var(--f-display); text-decoration: none; }
+  .next a:hover { color: var(--brand); }
+
+  @media (max-width: 900px) {
+    :root { --m: 20px; }
+    .intro, .sec, .moment, .moment.flip, .personas { grid-template-columns: 1fr; gap: 32px; }
+    .moment.flip .say { order: 0; }
+    .intro h1 { font-size: 56px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .next a { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<button id="draft">Чернетка: позначки видно</button>
+<div class="wrap">
+
+  <div class="top">
+    <a href="./">← Halyna Ryshkova</a>
+    <div class="right">
+      <div class="langs"><button data-set="en">EN</button><button data-set="de">DE</button></div>
+      <span>01 / 03</span>
+    </div>
+  </div>
+
+  <div class="cover"><canvas id="cov"></canvas></div>
+
+  <div class="intro">
+    <h1>Immotion</h1>
+    <div>
+      <p class="lead" data-l="en">A workspace for a moderator on a real-estate platform. Every day she reviews hundreds of listings and has to tell fraud from an honest mistake fast — without being unfair to a genuine owner.</p>
+      <p class="lead" data-l="de">Ein Arbeitsplatz für die Moderatorin einer Immobilienplattform. Täglich prüft sie Hunderte Inserate und muss Betrug schnell von einem ehrlichen Fehler unterscheiden – ohne ehrlichen Eigentümern Unrecht zu tun.</p>
+      <dl class="meta">
+        <dt><span data-l="en">Role</span><span data-l="de">Rolle</span></dt>
+        <dd><span data-l="en">solo: research, UX, UI, UI kit</span><span data-l="de">solo: Research, UX, UI, UI-Kit</span></dd>
+        <dt><span data-l="en">Year</span><span data-l="de">Jahr</span></dt><dd>2026</dd>
+        <dt><span data-l="en">Type</span><span data-l="de">Art</span></dt>
+        <dd><span data-l="en">study concept, DTA course</span><span data-l="de">Studienkonzept, DTA-Kurs</span></dd>
+        <dt>Tools</dt><dd>Figma<span class="todo">, FigJam?</span></dd>
+      </dl>
+    </div>
+  </div>
+
+  <section class="sec">
+    <div class="label"><b>01</b><span data-l="en">Challenge</span><span data-l="de">Aufgabe</span></div>
+    <div class="body">
+      <h2 data-l="en">Many listings, little time, costly mistakes</h2>
+      <h2 data-l="de">Viele Inserate, wenig Zeit, teure Fehler</h2>
+      <p data-l="en">New listings arrive on a real-estate platform every day. Some are fraudulent, others are simply filled in wrong. The moderator has to see quickly which is which and make a decision she can stand behind — towards renters and owners alike.</p>
+      <p data-l="de">Täglich kommen neue Inserate auf die Plattform. Manche sind betrügerisch, andere einfach fehlerhaft ausgefüllt. Die Moderatorin muss schnell erkennen, was was ist, und eine Entscheidung treffen, die sie gegenüber Mietern wie Eigentümern vertreten kann.</p>
+      <p data-l="en">The task: design a tool where she sees at once where to start, makes the decisions herself, and doesn't drown in the volume.</p>
+      <p data-l="de">Die Aufgabe: ein Werkzeug, in dem sie sofort sieht, wo sie anfangen soll, selbst entscheidet und in der Menge nicht untergeht.</p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="label"><b>02</b><span data-l="en">Research</span><span data-l="de">Research</span></div>
+    <div class="body">
+      <h2 data-l="en">Reddit instead of a lab</h2>
+      <h2 data-l="de">Reddit statt Labor</h2>
+      <p data-l="en">I had no real moderators to talk to, so I went where people speak openly: Reddit. I read through <span class="todo">[how many]</span> threads by moderators, renters and owners and wrote down their pain points and motives. Method: desk research / social listening. The personas grew out of this.</p>
+      <p data-l="de">Echte Moderatoren hatte ich nicht zur Hand, also ging ich dorthin, wo Menschen offen sprechen: Reddit. Ich habe <span class="todo">[wie viele]</span> Threads von Moderatoren, Mietern und Eigentümern gelesen und ihre Probleme und Motive notiert. Methode: Desk Research / Social Listening. Daraus entstanden die Personas.</p>
+      <div class="personas">
+        <div class="persona">
+          <h3>Olga</h3>
+          <div class="who"><span data-l="en">moderator <span class="todo">[age, experience]</span></span><span data-l="de">Moderatorin <span class="todo">[Alter, Erfahrung]</span></span></div>
+          <p data-l="en"><span class="k">Wants:</span> to clear the queue by the end of her shift without mistakes.</p>
+          <p data-l="de"><span class="k">Will:</span> die Warteschlange bis Schichtende abarbeiten, ohne Fehler.</p>
+          <p data-l="en"><span class="k">Fears:</span> missing a fraudster or unfairly blocking an honest owner.</p>
+          <p data-l="de"><span class="k">Fürchtet:</span> einen Betrüger zu übersehen oder einen ehrlichen Eigentümer zu Unrecht zu sperren.</p>
+        </div>
+        <div class="persona">
+          <h3><span class="todo">[name]</span></h3>
+          <div class="who"><span data-l="en">listing owner <span class="todo">[details]</span></span><span data-l="de">Inserent <span class="todo">[Details]</span></span></div>
+          <p data-l="en"><span class="k">Wants:</span> to get the listing published quickly.</p>
+          <p data-l="de"><span class="k">Will:</span> das Inserat schnell veröffentlichen.</p>
+          <p data-l="en"><span class="k">Frustrated by:</span> rejections without a reason — no idea what to fix.</p>
+          <p data-l="de"><span class="k">Ärgert sich über:</span> Ablehnungen ohne Begründung – unklar, was zu korrigieren ist.</p>
+        </div>
+      </div>
+      <p style="margin-top:40px" data-l="en">The key finding became the rule the whole product rests on:</p>
+      <p style="margin-top:40px" data-l="de">Die wichtigste Erkenntnis wurde zur Regel, auf der das ganze Produkt beruht:</p>
+      <div class="rule" data-l="en">fraud <i>→</i> risk <i>→</i> time</div>
+      <div class="rule" data-l="de">Betrug <i>→</i> Risiko <i>→</i> Zeit</div>
+    </div>
+  </section>
+
+  <section>
+    <div class="label" style="margin-bottom:8px"><b>03</b><span data-l="en">Key decisions</span><span data-l="de">Schlüsselentscheidungen</span></div>
+
+    <div class="moment">
+      <div class="say"><div class="num">01 / 05</div>
+        <h3 data-l="en">Olga knows where to start</h3>
+        <h3 data-l="de">Olga weiß, wo sie anfängt</h3>
+        <p data-l="en">The queue isn't sorted by arrival time but by the rule: suspected fraud first, then high risk, then the oldest. Olga starts her shift and sees what matters most right away.</p>
+        <p data-l="de">Die Warteschlange ist nicht nach Eingang sortiert, sondern nach der Regel: zuerst Betrugsverdacht, dann hohes Risiko, dann die ältesten. Olga beginnt ihre Schicht und sieht sofort das Wichtigste.</p></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/01-queue.png" alt="Queue with priority"></div>
+    </div>
+
+    <div class="moment flip">
+      <div class="say"><div class="num">02 / 05</div>
+        <h3 data-l="en">AI prepares, Olga decides</h3>
+        <h3 data-l="de">Die KI bereitet vor, Olga entscheidet</h3>
+        <p data-l="en">The system highlights suspicious signals and explains why they look suspicious. But a human presses the button: the hint helps, it doesn't replace the decision.</p>
+        <p data-l="de">Das System markiert verdächtige Signale und erklärt, warum sie verdächtig sind. Aber den Knopf drückt ein Mensch: Der Hinweis hilft, er ersetzt die Entscheidung nicht.</p></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/02-risk.png" alt="Risk card with AI hint"></div>
+    </div>
+
+    <div class="moment">
+      <div class="say"><div class="num">03 / 05</div>
+        <h3 data-l="en">The owner knows what to fix</h3>
+        <h3 data-l="de">Der Inserent weiß, was zu korrigieren ist</h3>
+        <p data-l="en">A listing can only be rejected with a reason and a comment. Instead of a flat “rejected”, the owner gets clear instructions.</p>
+        <p data-l="de">Ein Inserat lässt sich nur mit Grund und Kommentar ablehnen. Statt eines knappen „abgelehnt“ bekommt der Inserent eine klare Anleitung.</p></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/03-reject.png" alt="Rejection with a reason"></div>
+    </div>
+
+    <div class="moment flip">
+      <div class="say"><div class="num">04 / 05</div>
+        <h3 data-l="en">No need to check everything again</h3>
+        <h3 data-l="de">Nicht alles von vorn prüfen</h3>
+        <p data-l="en">When an owner resubmits, Olga sees only what has changed. The second review becomes short.</p>
+        <p data-l="de">Reicht der Inserent erneut ein, sieht Olga nur, was sich geändert hat. Die zweite Prüfung wird kurz.</p></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/04-changes.png" alt="What changed after resubmission"></div>
+    </div>
+
+    <div class="moment">
+      <div class="say"><div class="num">05 / 05</div>
+        <h3 data-l="en">Fast, but safe</h3>
+        <h3 data-l="de">Schnell, aber sicher</h3>
+        <p data-l="en">Similar listings can be handled together. After a bulk action there are a few seconds to undo it — a mistake across dozens of listings is expensive.</p>
+        <p data-l="de">Ähnliche Inserate lassen sich gemeinsam bearbeiten. Nach einer Massenaktion bleiben einige Sekunden zum Rückgängigmachen – ein Fehler bei Dutzenden Inseraten kostet viel.</p></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/05-bulk.png" alt="Bulk actions and undo"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="label"><b>04</b><span data-l="en">The whole product</span><span data-l="de">Das ganze Produkt</span></div>
+    <div class="body" style="max-width:none">
+      <h2 data-l="en">20+ more screens</h2>
+      <h2 data-l="de">Über 20 weitere Screens</h2>
+      <p style="max-width:760px" data-l="en">Sign-in and code errors, activity log, owner profile, analytics, listings. Sign-in uses the brand colours on purpose, like a shop window. The workspace is calm and light, because it's a tool for a whole shift. <span class="todo">[check this is intended]</span></p>
+      <p style="max-width:760px" data-l="de">Anmeldung und Codefehler, Aktivitätsprotokoll, Inserentenprofil, Analytics, Inseratsliste. Die Anmeldung trägt bewusst die Markenfarben, wie ein Schaufenster. Der Arbeitsbereich ist ruhig und hell, denn er ist ein Werkzeug für eine ganze Schicht. <span class="todo">[prüfen, ob so gedacht]</span></p>
+      <div class="grid" id="grid"></div>
+      <div class="wide"><img class="shot" data-src="case-immotion/userflow.png" alt="Userflow"></div>
+      <div class="wide"><img class="shot" data-src="case-immotion/ui-kit.png" alt="UI kit"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="label"><b>05</b><span data-l="en">Outcome</span><span data-l="de">Fazit</span></div>
+    <div class="body">
+      <h2 data-l="en">What came out and what's next</h2>
+      <h2 data-l="de">Ergebnis und nächste Schritte</h2>
+      <p data-l="en">I designed not only the happy path but the edge cases too: errors, resubmissions, bulk actions, rejections with explanations.</p>
+      <p data-l="de">Ich habe nicht nur den Idealweg gestaltet, sondern auch die Randfälle: Fehler, erneute Einreichungen, Massenaktionen, Ablehnungen mit Begründung.</p>
+      <p data-l="en"><b>Next step:</b> a usability test with five moderators, to check whether “fraud → risk → time” really matches how they think.</p>
+      <p data-l="de"><b>Nächster Schritt:</b> ein Usability-Test mit fünf Moderatoren – passt „Betrug → Risiko → Zeit“ wirklich zu ihrer Denkweise?</p>
+      <p data-l="en"><b>What I'd change today:</b> <span class="todo">[one honest thing]</span></p>
+      <p data-l="de"><b>Was ich heute ändern würde:</b> <span class="todo">[eine ehrliche Sache]</span></p>
+    </div>
+  </section>
+
+  <div class="next"><span class="label"><span data-l="en">Next project</span><span data-l="de">Nächstes Projekt</span></span><a href="./">Raumfrei →</a></div>
+</div>
+
+<script>
+// ── мова: ?lang=de у посиланні → збережений вибір → мова браузера → англійська
+(() => {
+  const q = new URLSearchParams(location.search).get('lang');
+  let saved = null; try { saved = localStorage.getItem('jd-lang'); } catch (e) {}
+  const set = l => {
+    document.documentElement.lang = l;
+    try { localStorage.setItem('jd-lang', l); } catch (e) {}
+  };
+  set(q === 'de' || q === 'en' ? q : saved || ((navigator.language || '').startsWith('de') ? 'de' : 'en'));
+  document.querySelectorAll('.langs [data-set]').forEach(b => b.onclick = () => set(b.dataset.set));
+})();
+
+// ── знімки: підставляємо файли з папки case-immotion; якщо файлу ще нема — пунктирне місце з назвою
+const GRID = 8;
+const grid = document.getElementById('grid');
+for (let i = 1; i <= GRID; i++) {
+  const img = document.createElement('img'); img.className = 'shot';
+  img.dataset.src = 'case-immotion/grid-' + String(i).padStart(2, '0') + '.png'; img.alt = 'Screen ' + i;
+  grid.appendChild(img);
+}
+document.querySelectorAll('img[data-src]').forEach(img => {
+  img.onerror = () => {
+    const ph = document.createElement('div'); ph.className = 'ph';
+    ph.textContent = img.alt + ' — ' + img.dataset.src;
+    img.replaceWith(ph);
+  };
+  img.src = img.dataset.src;
+});
+document.getElementById('draft').onclick = e => {
+  const c = document.body.classList.toggle('clean');
+  e.target.textContent = c ? 'Чернетка: позначки сховано' : 'Чернетка: позначки видно';
+};
+
+// ── обкладинка: та сама, що на головній (Frame 9, кола на своїх еліпсах, цикл 24 с)
+(() => {
+  const LOOP = 24, BLUR = 125;
+  const CIRCLES = [
+    { col: '#C13DEB', x: 1272,  y: 181,   r: 596,   ax: 110, ay: 70, dir:  1, ph: 0.00 },
+    { col: '#4B1FE0', x: 373,   y: 160,   r: 592,   ax: 100, ay: 80, dir: -1, ph: 0.35 },
+    { col: '#F472B6', x: 389.5, y: 872.5, r: 440.5, ax: 120, ay: 60, dir:  1, ph: 0.60 },
+    { col: '#FDE68A', x: 1175,  y: 777,   r: 345,   ax: 100, ay: 65, dir: -1, ph: 0.15 },
+  ];
+  const WORD = new Path2D("M558.19 410.914V453.5H547.896V410.914H558.19ZM559.601 398.503C559.601 399.389 559.421 400.219 559.061 400.994C558.702 401.769 558.217 402.447 557.608 403.028C557.027 403.609 556.336 404.079 555.533 404.439C554.731 404.771 553.873 404.937 552.96 404.937C552.074 404.937 551.23 404.771 550.428 404.439C549.653 404.079 548.975 403.609 548.394 403.028C547.813 402.447 547.342 401.769 546.983 400.994C546.651 400.219 546.485 399.389 546.485 398.503C546.485 397.59 546.651 396.732 546.983 395.93C547.342 395.128 547.813 394.436 548.394 393.855C548.975 393.274 549.653 392.817 550.428 392.485C551.23 392.125 552.074 391.945 552.96 391.945C553.873 391.945 554.731 392.125 555.533 392.485C556.336 392.817 557.027 393.274 557.608 393.855C558.217 394.436 558.702 395.128 559.061 395.93C559.421 396.732 559.601 397.59 559.601 398.503ZM568.642 453.5V410.914H574.909C576.237 410.914 577.109 411.537 577.524 412.782L578.188 415.936C578.935 415.106 579.71 414.345 580.512 413.653C581.343 412.962 582.214 412.367 583.127 411.869C584.068 411.371 585.064 410.983 586.116 410.706C587.195 410.402 588.371 410.25 589.644 410.25C592.328 410.25 594.528 410.983 596.244 412.45C597.987 413.889 599.287 415.812 600.145 418.219C600.809 416.808 601.639 415.604 602.636 414.608C603.632 413.584 604.725 412.754 605.915 412.118C607.105 411.481 608.364 411.011 609.692 410.706C611.048 410.402 612.404 410.25 613.759 410.25C616.112 410.25 618.201 410.61 620.027 411.329C621.853 412.048 623.389 413.1 624.634 414.484C625.879 415.867 626.82 417.555 627.457 419.547C628.121 421.54 628.453 423.823 628.453 426.396V453.5H618.201V426.396C618.201 423.684 617.606 421.65 616.416 420.295C615.226 418.911 613.483 418.219 611.186 418.219C610.135 418.219 609.152 418.399 608.239 418.759C607.354 419.118 606.565 419.644 605.873 420.336C605.209 421 604.683 421.844 604.296 422.868C603.909 423.892 603.715 425.068 603.715 426.396V453.5H593.421V426.396C593.421 423.546 592.84 421.471 591.678 420.17C590.543 418.869 588.869 418.219 586.656 418.219C585.161 418.219 583.764 418.593 582.463 419.34C581.19 420.059 580.001 421.055 578.894 422.328V453.5H568.642ZM638.198 453.5V410.914H644.465C645.794 410.914 646.665 411.537 647.08 412.782L647.745 415.936C648.492 415.106 649.266 414.345 650.069 413.653C650.899 412.962 651.771 412.367 652.684 411.869C653.625 411.371 654.621 410.983 655.672 410.706C656.751 410.402 657.928 410.25 659.2 410.25C661.885 410.25 664.084 410.983 665.8 412.45C667.543 413.889 668.844 415.812 669.702 418.219C670.366 416.808 671.196 415.604 672.192 414.608C673.188 413.584 674.281 412.754 675.471 412.118C676.661 411.481 677.92 411.011 679.248 410.706C680.604 410.402 681.96 410.25 683.316 410.25C685.668 410.25 687.757 410.61 689.583 411.329C691.41 412.048 692.945 413.1 694.191 414.484C695.436 415.867 696.377 417.555 697.013 419.547C697.677 421.54 698.009 423.823 698.009 426.396V453.5H687.757V426.396C687.757 423.684 687.162 421.65 685.972 420.295C684.782 418.911 683.039 418.219 680.742 418.219C679.691 418.219 678.709 418.399 677.795 418.759C676.91 419.118 676.121 419.644 675.43 420.336C674.765 421 674.24 421.844 673.852 422.868C673.465 423.892 673.271 425.068 673.271 426.396V453.5H662.978V426.396C662.978 423.546 662.396 421.471 661.234 420.17C660.1 418.869 658.426 418.219 656.212 418.219C654.718 418.219 653.32 418.593 652.02 419.34C650.747 420.059 649.557 421.055 648.45 422.328V453.5H638.198ZM726.598 410.25C729.753 410.25 732.617 410.762 735.19 411.786C737.791 412.809 740.005 414.262 741.831 416.144C743.685 418.025 745.11 420.322 746.107 423.034C747.103 425.746 747.601 428.776 747.601 432.124C747.601 435.5 747.103 438.544 746.107 441.255C745.11 443.967 743.685 446.278 741.831 448.187C740.005 450.096 737.791 451.563 735.19 452.587C732.617 453.611 729.753 454.123 726.598 454.123C723.416 454.123 720.525 453.611 717.924 452.587C715.322 451.563 713.095 450.096 711.241 448.187C709.415 446.278 707.99 443.967 706.966 441.255C705.97 438.544 705.471 435.5 705.471 432.124C705.471 428.776 705.97 425.746 706.966 423.034C707.99 420.322 709.415 418.025 711.241 416.144C713.095 414.262 715.322 412.809 717.924 411.786C720.525 410.762 723.416 410.25 726.598 410.25ZM726.598 446.236C730.14 446.236 732.755 445.046 734.443 442.667C736.159 440.287 737.017 436.8 737.017 432.207C737.017 427.614 736.159 424.113 734.443 421.706C732.755 419.298 730.14 418.095 726.598 418.095C723.001 418.095 720.331 419.312 718.588 421.747C716.872 424.155 716.014 427.641 716.014 432.207C716.014 436.773 716.872 440.259 718.588 442.667C720.331 445.046 723.001 446.236 726.598 446.236ZM797.571 453.5H787.319V418.593H767.562V441.671C767.562 442.999 767.88 444.036 768.516 444.784C769.181 445.531 770.08 445.904 771.214 445.904C771.851 445.904 772.377 445.835 772.792 445.697C773.234 445.531 773.608 445.365 773.912 445.199C774.244 445.033 774.535 444.88 774.784 444.742C775.033 444.576 775.282 444.493 775.531 444.493C775.835 444.493 776.085 444.576 776.278 444.742C776.472 444.88 776.679 445.102 776.901 445.406L779.972 450.387C778.478 451.632 776.762 452.573 774.825 453.209C772.889 453.846 770.882 454.164 768.807 454.164C765.099 454.164 762.249 453.126 760.257 451.051C758.292 448.948 757.31 446.056 757.31 442.376V418.593H752.951C752.398 418.593 751.928 418.413 751.54 418.053C751.153 417.693 750.959 417.154 750.959 416.434V412.367L757.808 411.205L759.966 399.624C760.104 399.071 760.367 398.642 760.755 398.337C761.142 398.033 761.64 397.881 762.249 397.881H767.562V411.288H797.571V453.5ZM799.356 398.337C799.356 399.223 799.176 400.067 798.816 400.869C798.457 401.644 797.972 402.322 797.364 402.903C796.783 403.484 796.077 403.955 795.247 404.314C794.444 404.646 793.587 404.812 792.673 404.812C791.788 404.812 790.958 404.646 790.183 404.314C789.408 403.955 788.73 403.484 788.149 402.903C787.568 402.322 787.098 401.644 786.738 400.869C786.406 400.067 786.24 399.223 786.24 398.337C786.24 397.424 786.406 396.58 786.738 395.805C787.098 395.003 787.568 394.311 788.149 393.73C788.73 393.121 789.408 392.651 790.183 392.319C790.958 391.959 791.788 391.779 792.673 391.779C793.587 391.779 794.444 391.959 795.247 392.319C796.077 392.651 796.783 393.121 797.364 393.73C797.972 394.311 798.457 395.003 798.816 395.805C799.176 396.58 799.356 397.424 799.356 398.337ZM826.88 410.25C830.034 410.25 832.898 410.762 835.472 411.786C838.073 412.809 840.286 414.262 842.113 416.144C843.967 418.025 845.392 420.322 846.388 423.034C847.384 425.746 847.882 428.776 847.882 432.124C847.882 435.5 847.384 438.544 846.388 441.255C845.392 443.967 843.967 446.278 842.113 448.187C840.286 450.096 838.073 451.563 835.472 452.587C832.898 453.611 830.034 454.123 826.88 454.123C823.697 454.123 820.806 453.611 818.205 452.587C815.604 451.563 813.376 450.096 811.522 448.187C809.696 446.278 808.271 443.967 807.247 441.255C806.251 438.544 805.753 435.5 805.753 432.124C805.753 428.776 806.251 425.746 807.247 423.034C808.271 420.322 809.696 418.025 811.522 416.144C813.376 414.262 815.604 412.809 818.205 411.786C820.806 410.762 823.697 410.25 826.88 410.25ZM826.88 446.236C830.422 446.236 833.036 445.046 834.724 442.667C836.44 440.287 837.298 436.8 837.298 432.207C837.298 427.614 836.44 424.113 834.724 421.706C833.036 419.298 830.422 418.095 826.88 418.095C823.282 418.095 820.612 419.312 818.869 421.747C817.153 424.155 816.295 427.641 816.295 432.207C816.295 436.773 817.153 440.259 818.869 442.667C820.612 445.046 823.282 446.236 826.88 446.236ZM865.292 416.144C866.149 415.286 867.049 414.497 867.99 413.778C868.958 413.031 869.968 412.408 871.02 411.91C872.099 411.384 873.247 410.983 874.465 410.706C875.682 410.402 877.01 410.25 878.449 410.25C880.774 410.25 882.835 410.651 884.634 411.454C886.432 412.228 887.927 413.335 889.117 414.774C890.334 416.185 891.247 417.887 891.856 419.879C892.492 421.844 892.811 424.016 892.811 426.396V453.5H882.558V426.396C882.558 423.795 881.964 421.789 880.774 420.378C879.584 418.939 877.771 418.219 875.336 418.219C873.565 418.219 871.905 418.62 870.355 419.423C868.806 420.225 867.339 421.318 865.956 422.702V453.5H855.704V410.914H861.971C863.299 410.914 864.171 411.537 864.586 412.782L865.292 416.144Z");
+  const cv = document.getElementById('cov'), cx = cv.getContext('2d');
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  let W = 0, H = 0, S = 1, sprites = [], noise = null;
+  function makeSprites() {
+    sprites = CIRCLES.map(c => {
+      const pad = BLUR * 3, size = Math.ceil((c.r + pad) * 2 * S);
+      const sp = document.createElement('canvas'); sp.width = sp.height = size;
+      const g = sp.getContext('2d');
+      g.filter = `blur(${BLUR * S}px)`; g.fillStyle = c.col;
+      g.beginPath(); g.arc(size / 2, size / 2, c.r * S, 0, Math.PI * 2); g.fill();
+      return sp;
+    });
+    noise = document.createElement('canvas'); noise.width = noise.height = 256;
+    const n = noise.getContext('2d'), d = n.createImageData(256, 256);
+    for (let i = 0; i < d.data.length; i += 4) d.data[i + 3] = Math.random() < 0.5 ? 26 : 0;
+    n.putImageData(d, 0, 0);
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect();
+    W = Math.round(r.width * DPR); H = Math.round(r.height * DPR); S = W / 1440;
+    cv.width = W; cv.height = H; makeSprites();
+  }
+  let t = 0, last = performance.now();
+  function frame(now) {
+    t += Math.min(0.05, (now - last) / 1000); last = now;
+    const p = (t % LOOP) / LOOP * Math.PI * 2;
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H);
+    CIRCLES.forEach((c, i) => {
+      const a = c.dir * p + c.ph * Math.PI * 2;
+      const x = (c.x + Math.cos(a) * c.ax) * S, y = (c.y + Math.sin(a) * c.ay) * S;
+      const sp = sprites[i];
+      cx.drawImage(sp, x - sp.width / 2, y - sp.height / 2);
+    });
+    cx.fillStyle = 'rgba(0,0,0,0.35)'; cx.fillRect(0, 0, W, H);
+    cx.fillStyle = cx.createPattern(noise, 'repeat'); cx.fillRect(0, 0, W, H);
+    cx.setTransform(S, 0, 0, S, 0, 0); cx.fillStyle = '#fff'; cx.fill(WORD);
+    requestAnimationFrame(frame);
+  }
+  addEventListener('resize', resize);
+  resize(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
