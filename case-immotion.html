@@ -424,13 +424,13 @@ document.querySelectorAll('.zoom[data-crop]').forEach(z => {
   const cv = document.getElementById('cov'), cx = cv.getContext('2d');
   const DPR = Math.min(devicePixelRatio || 1, 2);
   let W = 0, H = 0, S = 1, sprites = [], noise = null;
+  /* 14.12: Safari не вміє ctx.filter (кола ставали різкими плямами) → розмиття малюю радіальним градієнтом з профілем Гаусса */ const blurDisk=(g,size,r,s,col)=>{const R=r+3*s,c=size/2,gr=g.createRadialGradient(c,c,0,c,c,R),erf=x=>{const t=1/(1+0.3275911*Math.abs(x)),y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return x<0?-y:y},[q,w,e]=[1,3,5].map(i=>parseInt(col.slice(i,i+2),16));for(let k=0;k<=60;k++){const d=R*k/60,a=0.5*(1-erf((d-r)/(s*Math.SQRT2)));gr.addColorStop(k/60,`rgba(${q},${w},${e},${a.toFixed(4)})`)}g.fillStyle=gr;g.fillRect(0,0,size,size)};
   function makeSprites() {
     sprites = CIRCLES.map(c => {
       const pad = BLUR * 3, size = Math.ceil((c.r + pad) * 2 * S);
       const sp = document.createElement('canvas'); sp.width = sp.height = size;
       const g = sp.getContext('2d');
-      g.filter = `blur(${BLUR * S}px)`; g.fillStyle = c.col;
-      g.beginPath(); g.arc(size / 2, size / 2, c.r * S, 0, Math.PI * 2); g.fill();
+      blurDisk(g, size, c.r * S, BLUR * S, c.col);
       return sp;
     });
     noise = document.createElement('canvas'); noise.width = noise.height = 256;
