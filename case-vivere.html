@@ -159,6 +159,8 @@
   .next a { font: 200 56px/1 var(--f-display); text-decoration: none; }
   .next a:hover { color: var(--brand); }
 
+  /* 14.12 (Галя): на телефоні підложка на всю ширину сама розділяє моменти — лінія зайва */
+  @media (max-width: 900px) { .moment + .moment { border-top: 0; } }
   @media (max-width: 900px) {
     :root { --m: 20px; }
     .intro, .sec, .moment .say, .personas { grid-template-columns: 1fr; gap: 32px; }
