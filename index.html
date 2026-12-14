@@ -36,7 +36,7 @@
   #hero .cover.empty { box-shadow: inset 0 0 0 1px rgba(143,163,192,.18); }
   #hero .cover.empty span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 15px 'Cascadia Mono', ui-monospace, Consolas, monospace; color: rgba(143,163,192,.45); }
   #hero .cap { margin-top: 14px; font: 400 15px/22px 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #8FA3C0; letter-spacing: .02em; }
-  #hero .cap b { color: #E8ECF4; font-weight: 400; }
+  #hero .cap b { color: #D6DEEC; font-weight: 400; }
   /* 13.12: плавний перехід між сторінками (Chrome/Edge/Safari; Firefox — просто без анімації) */
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.1s; animation-timing-function: cubic-bezier(.4,0,.2,1); }
@@ -56,7 +56,7 @@
   :fullscreen #top { opacity: 0; } :fullscreen #top:hover { opacity: 1; }
   #top button { display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer; font: inherit; color: #8FA3C0; }
   #top button span { background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
-  #top button:hover span, #top button:focus-visible span { background-size: 100% 1px; color: #E8ECF4; }
+  #top button:hover span, #top button:focus-visible span { background-size: 100% 1px; color: #D6DEEC; }
   /* мови: активна — світла, з помаранчевим пікселем ліворуч */
   #langs { display: flex; gap: 6px; }
   /* 14.12: «full screen» (11 знаків) і «Vollbild» (8) — однакова ширина, щоб меню не стрибало при зміні мови */
@@ -67,14 +67,14 @@
   #langs button::before { position: absolute; left: -7px; top: 50%; margin-top: -3px; }   /* піксель не займає місця — відстані між EN / DE рівні */
   #langs button { gap: 7px; }
   #langs button::before { content: ''; width: 3px; height: 3px; background: #FF5224; opacity: 0; transform: scale(0); transition: opacity .3s, transform .3s; }
-  #langs button.on { color: #E8ECF4; cursor: default; }
+  #langs button.on { color: #D6DEEC; cursor: default; }
   #langs button.on::before { opacity: 1; transform: none; }
   #langs button.on span { background-size: 0 1px !important; }
   /* іконка «на весь екран»: чотири піксельні кути, при наведенні розходяться */
-  .ic-fs { display: grid; grid-template-columns: repeat(5, 2px); grid-auto-rows: 2px; gap: 1px; transform: translateY(-1.5px); transition: transform .3s ease; }
+  .ic-fs { display: grid; grid-template-columns: repeat(7, 2px); grid-auto-rows: 2px; gap: 1px; transform: translateY(-2px);   /* 14.12: 7×5, як конвертик (20×14), і на тій самій лінії */ transition: transform .3s ease; }
   .ic-fs b { background: #8FA3C0; transition: background .3s; }
   .ic-fs b.o { background: transparent; }
-  #fs:hover .ic-fs { transform: translateY(-1.5px) scale(1.3); }
+  #fs:hover .ic-fs { transform: translateY(-2px) scale(1.2); }
   #fs:hover .ic-fs b:not(.o) { background: #FF5224; }
   :fullscreen #fs .ic-fs { transform: scale(.8); }
   body.play #top { opacity: 0; pointer-events: none; }
@@ -87,7 +87,7 @@
   #play button { display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer;
     font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; }
   #play button span { background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
-  #play button:hover span, #play button:focus-visible span { background-size: 100% 1px; color: #E8ECF4; }
+  #play button:hover span, #play button:focus-visible span { background-size: 100% 1px; color: #D6DEEC; }
   /* іконка «повторити»: 8 пікселів по колу, при наведенні біжать */
   .ic-rp { position: relative; width: 14px; height: 14px; }
   .ic-rp b { position: absolute; width: 3px; height: 3px; background: currentColor; left: 5.5px; top: 5.5px; }
@@ -95,7 +95,7 @@
   #rp:hover .ic-rp { animation: rp-spin 1.2s steps(8) infinite; color: #FF5224; }
   @keyframes rp-spin { to { transform: rotate(-360deg); } }
   /* іконка «поле»: 3×3 пікселі, що дихають, як тло */
-  .ic-pl { display: grid; grid-template-columns: repeat(3, 3px); gap: 2px; }
+  .ic-pl { display: grid; grid-template-columns: repeat(3, 3px); gap: 2.5px; }   /* 14.12: 14×14, як іконка повтору */
   .ic-pl b { width: 3px; height: 3px; background: #8FA3C0; animation: pl-br 2.4s ease-in-out infinite; }
   .ic-pl b:nth-child(2n) { animation-delay: -.8s; } .ic-pl b:nth-child(3n) { animation-delay: -1.6s; }
   @keyframes pl-br { 50% { opacity: .25; } }
@@ -105,7 +105,7 @@
   #skip { position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 8px; padding: 6px 0; background: none; border: 0; cursor: pointer;
     font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; opacity: 0; pointer-events: none; transition: opacity .6s; }
   #skip.on { opacity: .45; pointer-events: auto; }
-  #skip.on:hover { opacity: 1; color: #E8ECF4; }
+  #skip.on:hover { opacity: 1; color: #D6DEEC; }
   #skip i { font-style: normal; color: #FF5224; }
   /* 14.12: телефон */
   #mcards { display: none; }
@@ -118,7 +118,7 @@
   body.mob .mcase .cover.empty { box-shadow: inset 0 0 0 1px rgba(143,163,192,.18); }
   body.mob .mcase .cover.empty span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 400 12px 'Cascadia Mono', ui-monospace, Consolas, monospace; color: rgba(143,163,192,.45); }
   body.mob .mcase .cap { margin-top: 12px; font: 400 13px/20px 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #8FA3C0; letter-spacing: .02em; }
-  body.mob .mcase .cap b { color: #E8ECF4; font-weight: 400; }
+  body.mob .mcase .cap b { color: #D6DEEC; font-weight: 400; }
   body.mob #top { gap: 22px; }
   body.mob #skip { bottom: 24px; }
   body.play #ci, body.play #hn, body.play #hero, body.play #mcards { opacity: 0 !important; }   /* play: лише поле з курсором (варіант «пісок зверху» — site-play-sand.html) */
@@ -129,21 +129,21 @@
 <canvas id="c"></canvas>
 <canvas id="ci" style="position:fixed;inset:0;pointer-events:none"></canvas>
 <canvas id="hn" style="position:fixed;inset:0;pointer-events:none"></canvas>
-<nav id="top"><button type="button" data-contact><i class="ic-ml"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>contact</span></button><div id="langs"><button type="button" data-set="en"><span>EN</span></button><button type="button" data-set="de"><span>DE</span></button></div><button id="fs" type="button" title="F"><i class="ic-fs"><b></b><b></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b></b></i><span>full screen</span></button></nav>
-<button type="button" id="skip"><span data-t="skip">skip intro</span><i>›</i></button>
+<nav id="top"><button type="button" data-contact><i class="ic-ml"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>Contact</span></button><div id="langs"><button type="button" data-set="en"><span>EN</span></button><button type="button" data-set="de"><span>DE</span></button></div><button id="fs" type="button" title="F"><i class="ic-fs"><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b></i><span>Full screen</span></button></nav>
+<button type="button" id="skip"><span data-t="skip">Skip intro</span><i>›</i></button>
 <div id="play"><button type="button" id="rp"><i class="ic-rp"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span></span></button><button type="button" id="pl"><i class="ic-pl"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span></span></button></div>
 <div id="hero">
   <svg class="name fade" viewBox="0 0 1920 1080"><g id="nameG" fill="#FF5224"></g></svg>
   <div class="role fade" data-t="role">UX/UI Designer</div>
-  <a class="case fade" href="case-immotion.html" style="left:72px"><div class="cover"><canvas id="cov1"></canvas></div><div class="cap">01 — <b>Immotion</b> · <span data-t="c1">UX/UI · moderation platform</span></div></a>
-  <a class="case fade" href="case-raumfrei.html" style="left:648px"><div class="cover"><img src="case-raumfrei/cover-card.jpg" alt=""></div><div class="cap">02 — <b>Raumfrei</b> · <span data-t="c2">UX/UI · landing page &amp; app</span></div></a>
-  <a class="case fade" href="case-vivere.html" style="left:1224px"><div class="cover"><img src="case-vivere/cover-card.jpg" alt=""></div><div class="cap">03 — <b>Vivere</b> · <span data-t="c3">logo &amp; website redesign</span></div></a>
+  <a class="case fade" href="case-immotion.html" style="left:72px"><div class="cover"><canvas id="cov1"></canvas></div><div class="cap">01 — <b>Immotion</b> · <span data-t="c1">UX/UI · Moderation platform</span></div></a>
+  <a class="case fade" href="case-raumfrei.html" style="left:648px"><div class="cover"><img src="case-raumfrei/cover-card.jpg" alt=""></div><div class="cap">02 — <b>Raumfrei</b> · <span data-t="c2">UX/UI · Landing page &amp; app</span></div></a>
+  <a class="case fade" href="case-vivere.html" style="left:1224px"><div class="cover"><img src="case-vivere/cover-card.jpg" alt=""></div><div class="cap">03 — <b>Vivere</b> · <span data-t="c3">Logo &amp; website redesign</span></div></a>
 </div>
 <script>
 // 13.12: мови EN/DE, як у кейсі: ?lang → localStorage jd-lang → мова браузера (de) → en
 (() => {
   const T = {
-    en: { role: 'UX/UI Designer', c1: 'UX/UI · moderation platform', c2: 'UX/UI · landing page & app', c3: 'logo & website redesign', soon: 'cover — coming soon', fs: 'full screen', fx: 'exit full screen', skip: 'skip intro' },
+    en: { role: 'UX/UI Designer', c1: 'UX/UI · Moderation platform', c2: 'UX/UI · Landing page & app', c3: 'Logo & website redesign', soon: 'Cover — coming soon', fs: 'Full screen', fx: 'Exit full screen', skip: 'Skip intro' },
     de: { role: 'UX/UI Designerin', c1: 'UX/UI · Moderationsplattform', c2: 'UX/UI · Landingpage & App', c3: 'Logo- & Website-Redesign', soon: 'Cover folgt', fs: 'Vollbild', fx: 'Vollbild beenden', skip: 'Intro überspringen' },
   };
   const q = new URLSearchParams(location.search).get('lang');
@@ -175,8 +175,8 @@
 <script>
 // 14.12: кнопки «повторити інтро» і «лише поле» (P / Esc)
 (() => {
-  const L = { en: { rp: 'replay intro', pl: 'play with the field', ex: 'back to portfolio' },
-              de: { rp: 'Intro wiederholen', pl: 'mit dem Feld spielen', ex: 'zurück zum Portfolio' } };
+  const L = { en: { rp: 'Replay intro', pl: 'Play with the field', ex: 'Back to portfolio' },
+              de: { rp: 'Intro wiederholen', pl: 'Mit dem Feld spielen', ex: 'Zurück zum Portfolio' } };
   const rp = document.getElementById('rp'), pl = document.getElementById('pl');
   const lang = () => L[document.documentElement.lang] || L.en;
   const label = () => { rp.querySelector('span').textContent = lang().rp; pl.querySelector('span').textContent = document.body.classList.contains('play') ? lang().ex : lang().pl;
@@ -1437,17 +1437,17 @@ layout(); requestAnimationFrame(frame);
   #cpanel .lab { display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
     font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; }
   #cpanel .lab::before { content: ''; width: 3px; height: 3px; background: #FF5224; }
-  #cpanel .big { display: inline-block; padding-bottom: 6px; font: 200 32px/1.15 magneta, Georgia, serif; white-space: nowrap; color: #E8ECF4;
+  #cpanel .big { display: inline-block; padding-bottom: 6px; font: 200 32px/1.15 magneta, Georgia, serif; white-space: nowrap; color: #D6DEEC;
     text-decoration: none; cursor: pointer; background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; border: 0;
     transition: background-size .4s ease, color .3s; text-align: left; }
-  #cpanel .big:hover, #cpanel .big:focus-visible { background-size: 100% 1px; color: #fff; }
+  #cpanel .big:hover, #cpanel .big:focus-visible { background-size: 100% 1px; color: #FF5224; }   /* 14.12: hover — помаранчевий, як скрізь (було #fff) */
   #cpanel .hint { margin-top: 12px; font: 400 12px/1.4 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #8FA3C0; letter-spacing: .03em; }
   #cpanel .hint a { color: inherit; }
-  #cpanel .hint a:hover { color: #E8ECF4; }
+  #cpanel .hint a:hover { color: #D6DEEC; }
   #cpanel .hint.ok { color: #FF5224; }
   #cpanel .x { position: absolute; top: 32px; right: 40px; display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer;
     font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; }
-  #cpanel .x:hover { color: #E8ECF4; }
+  #cpanel .x:hover { color: #D6DEEC; }
   /* іконка «закрити»: піксельний хрестик */
   #cpanel .ic-x { display: grid; grid-template-columns: repeat(5, 2px); grid-auto-rows: 2px; gap: 1px; transition: transform .35s ease; }
   #cpanel .ic-x b { background: currentColor; } #cpanel .ic-x b.o { background: transparent; }
@@ -1461,15 +1461,15 @@ layout(); requestAnimationFrame(frame);
   .top .ct { display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer; font: inherit; letter-spacing: inherit; color: var(--mute, #8FA3C0); opacity: .75; transition: opacity .3s; }
   .top .ct:hover { opacity: 1; }
   .top .ct span { background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
-  .top .ct:hover span { background-size: 100% 1px; color: var(--ink, #E8ECF4); }
+  .top .ct:hover span { background-size: 100% 1px; color: var(--ink, #D6DEEC); }
   @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
 </style>
 <div id="cpanel" aria-hidden="true">
   <div class="veil"></div>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="cp-t1">
-    <button class="x" type="button"><i class="ic-x"><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b></i><span data-c="close">close</span></button>
+    <button class="x" type="button"><i class="ic-x"><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b></i><span data-c="close">Close</span></button>
     <div>
-      <div class="lab" id="cp-t1">e-mail</div>
+      <div class="lab" id="cp-t1">E-mail</div>
       <button class="big" type="button" id="cp-mail">halynaryshkova@gmail.com</button>
       <div class="hint" id="cp-hint"></div>
     </div>
@@ -1478,7 +1478,7 @@ layout(); requestAnimationFrame(frame);
       <a class="big" href="https://www.linkedin.com/in/halyna-ryshkova-b67249237" target="_blank" rel="noopener">Halyna Ryshkova ↗</a>
     </div>
     <div id="cp-call" hidden>
-      <div class="lab" data-c="call">book a call</div>
+      <div class="lab" data-c="call">Book a call</div>
       <a class="big" id="cp-call-a" target="_blank" rel="noopener"><span data-c="callt">20 min · Google Meet</span> ↗</a>
     </div>
   </div>
@@ -1489,8 +1489,8 @@ layout(); requestAnimationFrame(frame);
   // «book a call»: вставити сюди посилання на сторінку бронювання Google Calendar (Appointment schedule). Порожньо — блок схований.
   const CALL_URL = '';
   const L = {
-    en: { menu: 'contact', close: 'close', copy: 'click to copy · or <a href="mailto:' + MAIL + '">open mail app</a>', ok: 'copied ✓', call: 'book a call', callt: '20 min · Google Meet' },
-    de: { menu: 'Kontakt', close: 'schließen', copy: 'zum Kopieren klicken · oder <a href="mailto:' + MAIL + '">Mail-App öffnen</a>', ok: 'kopiert ✓', call: 'Termin buchen', callt: '20 Min. · Google Meet' },
+    en: { menu: 'Contact', close: 'Close', copy: 'Click to copy · or <a href="mailto:' + MAIL + '">open mail app</a>', ok: 'Copied ✓', call: 'Book a call', callt: '20 min · Google Meet' },
+    de: { menu: 'Kontakt', close: 'Schließen', copy: 'Zum Kopieren klicken · oder <a href="mailto:' + MAIL + '">Mail-App öffnen</a>', ok: 'Kopiert ✓', call: 'Termin buchen', callt: '20 Min. · Google Meet' },
   };
   const p = document.getElementById('cpanel'), hint = document.getElementById('cp-hint');
   const t = () => L[document.documentElement.lang] || L.en;

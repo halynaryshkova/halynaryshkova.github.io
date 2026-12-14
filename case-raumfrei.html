@@ -236,7 +236,7 @@
   <div class="top">
     <a href="./" class="back"><i class="ic-bk"><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b></i><span>Halyna Ryshkova</span></a>
     <div class="right">
-      <button type="button" class="ct" data-contact><i class="ic-ml"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>contact</span></button>
+      <button type="button" class="ct" data-contact><i class="ic-ml"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>Contact</span></button>
       <div class="langs"><button data-set="en"><span>EN</span></button><button data-set="de"><span>DE</span></button></div>
       <span class="pg">02 / 03</span>
     </div>
@@ -251,10 +251,10 @@
       <p class="lead" data-l="de">Eine App für die Wohnungssuche in Deutschland – gedacht für Menschen, die gerade hergezogen sind. Jede Kostenposition wird erklärt, jeder deutsche Begriff bekommt einen Hinweis, und ein Konto braucht man erst bei der Bewerbung.</p>
       <dl class="meta">
         <dt><span data-l="en">Role</span><span data-l="de">Rolle</span></dt>
-        <dd><span data-l="en">solo: UX, UI, landing page</span><span data-l="de">solo: UX, UI, Landingpage</span></dd>
+        <dd><span data-l="en">Solo: UX, UI, landing page</span><span data-l="de">Solo: UX, UI, Landingpage</span></dd>
         <dt><span data-l="en">Duration</span><span data-l="de">Dauer</span></dt><dd><span data-l="en">6 months</span><span data-l="de">6 Monate</span></dd>
         <dt><span data-l="en">Type</span><span data-l="de">Art</span></dt>
-        <dd><span data-l="en">product concept</span><span data-l="de">Produktkonzept</span></dd>
+        <dd><span data-l="en">Product concept</span><span data-l="de">Produktkonzept</span></dd>
         <dt><span data-l="en">Scope</span><span data-l="de">Umfang</span></dt>
         <dd><span data-l="en">mobile app (14 screens, EN/DE) + landing page</span><span data-l="de">mobile App (14 Screens, EN/DE) + Landingpage</span></dd>
         <dt>Tools</dt><dd>Figma</dd>
@@ -282,7 +282,7 @@
       <p style="max-width:760px" data-l="en">The landing page speaks to tenants and landlords separately, each with its own path. The character comes from an italic serif over a warm interior photo. The numbers on the page are illustrative — Raumfrei is a concept.</p>
       <p style="max-width:760px" data-l="de">Die Landingpage spricht Mietende und Vermietende getrennt an, jede Gruppe mit eigenem Weg. Den Charakter geben eine kursive Serifenschrift und ein warmes Interieurfoto. Die Zahlen auf der Seite sind Beispielwerte – Raumfrei ist ein Konzept.</p>
       <div class="lp"><img data-src="case-raumfrei/landing.jpg" class="lp-img" alt="Raumfrei landing page, full length"></div>
-      <div class="lp-hint"><span data-l="en">scroll inside the page ↓</span><span data-l="de">innerhalb der Seite scrollen ↓</span></div>
+      <div class="lp-hint"><span data-l="en">Scroll inside the page ↓</span><span data-l="de">Innerhalb der Seite scrollen ↓</span></div>
     </div>
   </section>
 
@@ -395,8 +395,8 @@ document.querySelectorAll('.zoom[data-crop]').forEach(z => {
 // навігація по блоках: обкладинка, вступ, розділи, кожен ключовий момент, «наступний проєкт»
 (() => {
   const up = document.getElementById('nvup'), dn = document.getElementById('nvdn'), GAP = 24;
-  const TIP = { en: { up1: 'click — previous section', up2: 'hold — <b>to the top</b>', dn1: 'click — next section', dn2: 'hold — <b>to the end</b>' },
-                de: { up1: 'Klick — voriger Abschnitt', up2: 'halten — <b>nach oben</b>', dn1: 'Klick — nächster Abschnitt', dn2: 'halten — <b>bis zum Ende</b>' } };
+  const TIP = { en: { up1: 'Click — previous section', up2: 'Hold — <b>to the top</b>', dn1: 'Click — next section', dn2: 'Hold — <b>to the end</b>' },
+                de: { up1: 'Klick — voriger Abschnitt', up2: 'Halten — <b>nach oben</b>', dn1: 'Klick — nächster Abschnitt', dn2: 'Halten — <b>bis zum Ende</b>' } };
   const tips = () => { const L = TIP[document.documentElement.lang] || TIP.en; document.querySelectorAll('#secnav [data-tip]').forEach(s => s.innerHTML = L[s.dataset.tip]); };
   new MutationObserver(tips).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); tips();
   const stops = () => {
@@ -513,17 +513,17 @@ void main(){
   #cpanel .lab { display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
     font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; }
   #cpanel .lab::before { content: ''; width: 3px; height: 3px; background: #FF5224; }
-  #cpanel .big { display: inline-block; padding-bottom: 6px; font: 200 32px/1.15 magneta, Georgia, serif; white-space: nowrap; color: #E8ECF4;
+  #cpanel .big { display: inline-block; padding-bottom: 6px; font: 200 32px/1.15 magneta, Georgia, serif; white-space: nowrap; color: #D6DEEC;
     text-decoration: none; cursor: pointer; background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; border: 0;
     transition: background-size .4s ease, color .3s; text-align: left; }
-  #cpanel .big:hover, #cpanel .big:focus-visible { background-size: 100% 1px; color: #fff; }
+  #cpanel .big:hover, #cpanel .big:focus-visible { background-size: 100% 1px; color: #FF5224; }   /* 14.12: hover — помаранчевий, як скрізь (було #fff) */
   #cpanel .hint { margin-top: 12px; font: 400 12px/1.4 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #8FA3C0; letter-spacing: .03em; }
   #cpanel .hint a { color: inherit; }
-  #cpanel .hint a:hover { color: #E8ECF4; }
+  #cpanel .hint a:hover { color: #D6DEEC; }
   #cpanel .hint.ok { color: #FF5224; }
   #cpanel .x { position: absolute; top: 32px; right: 40px; display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer;
     font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; }
-  #cpanel .x:hover { color: #E8ECF4; }
+  #cpanel .x:hover { color: #D6DEEC; }
   /* іконка «закрити»: піксельний хрестик */
   #cpanel .ic-x { display: grid; grid-template-columns: repeat(5, 2px); grid-auto-rows: 2px; gap: 1px; transition: transform .35s ease; }
   #cpanel .ic-x b { background: currentColor; } #cpanel .ic-x b.o { background: transparent; }
@@ -537,15 +537,15 @@ void main(){
   .top .ct { display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer; font: inherit; letter-spacing: inherit; color: var(--mute, #8FA3C0); opacity: .75; transition: opacity .3s; }
   .top .ct:hover { opacity: 1; }
   .top .ct span { background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
-  .top .ct:hover span { background-size: 100% 1px; color: var(--ink, #E8ECF4); }
+  .top .ct:hover span { background-size: 100% 1px; color: var(--ink, #D6DEEC); }
   @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
 </style>
 <div id="cpanel" aria-hidden="true">
   <div class="veil"></div>
   <div class="box" role="dialog" aria-modal="true" aria-labelledby="cp-t1">
-    <button class="x" type="button"><i class="ic-x"><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b></i><span data-c="close">close</span></button>
+    <button class="x" type="button"><i class="ic-x"><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b></i><span data-c="close">Close</span></button>
     <div>
-      <div class="lab" id="cp-t1">e-mail</div>
+      <div class="lab" id="cp-t1">E-mail</div>
       <button class="big" type="button" id="cp-mail">halynaryshkova@gmail.com</button>
       <div class="hint" id="cp-hint"></div>
     </div>
@@ -554,7 +554,7 @@ void main(){
       <a class="big" href="https://www.linkedin.com/in/halyna-ryshkova-b67249237" target="_blank" rel="noopener">Halyna Ryshkova ↗</a>
     </div>
     <div id="cp-call" hidden>
-      <div class="lab" data-c="call">book a call</div>
+      <div class="lab" data-c="call">Book a call</div>
       <a class="big" id="cp-call-a" target="_blank" rel="noopener"><span data-c="callt">20 min · Google Meet</span> ↗</a>
     </div>
   </div>
@@ -565,8 +565,8 @@ void main(){
   // «book a call»: вставити сюди посилання на сторінку бронювання Google Calendar (Appointment schedule). Порожньо — блок схований.
   const CALL_URL = '';
   const L = {
-    en: { menu: 'contact', close: 'close', copy: 'click to copy · or <a href="mailto:' + MAIL + '">open mail app</a>', ok: 'copied ✓', call: 'book a call', callt: '20 min · Google Meet' },
-    de: { menu: 'Kontakt', close: 'schließen', copy: 'zum Kopieren klicken · oder <a href="mailto:' + MAIL + '">Mail-App öffnen</a>', ok: 'kopiert ✓', call: 'Termin buchen', callt: '20 Min. · Google Meet' },
+    en: { menu: 'Contact', close: 'Close', copy: 'Click to copy · or <a href="mailto:' + MAIL + '">open mail app</a>', ok: 'Copied ✓', call: 'Book a call', callt: '20 min · Google Meet' },
+    de: { menu: 'Kontakt', close: 'Schließen', copy: 'Zum Kopieren klicken · oder <a href="mailto:' + MAIL + '">Mail-App öffnen</a>', ok: 'Kopiert ✓', call: 'Termin buchen', callt: '20 Min. · Google Meet' },
   };
   const p = document.getElementById('cpanel'), hint = document.getElementById('cp-hint');
   const t = () => L[document.documentElement.lang] || L.en;
