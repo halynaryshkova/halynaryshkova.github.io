@@ -23,25 +23,59 @@
   .wrap, main { animation: jd-in 1.4s cubic-bezier(.2,.7,.2,1) .25s both; }
   html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.6 var(--f-text); }
   a { color: inherit; }
+  #bgpx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+  body { background: transparent; }   /* інакше тло body перекриває піксельне поле */
   .wrap { max-width: 1440px; margin: 0 auto; padding: 0 var(--m); }
 
   /* мови: кожен текст є двічі (data-l="en" / data-l="de"), показуємо одну */
   html[lang="en"] [data-l="de"], html[lang="de"] [data-l="en"] { display: none !important; }
-  .langs { display: flex; gap: 4px; }
-  .langs button { font: inherit; color: var(--mute); background: none; border: 0; padding: 2px 6px; cursor: pointer; }
-  .langs button:hover { color: var(--ink); }
-  html[lang="en"] .langs [data-set="en"], html[lang="de"] .langs [data-set="de"] { color: var(--ink); border-bottom: 1px solid var(--brand); }
+  .langs { display: flex; gap: 18px; }
+  .langs button { font: inherit; letter-spacing: inherit; background: none; border: 0; cursor: pointer; gap: 7px !important; }
+  .langs button::before { content: ''; width: 3px; height: 3px; background: var(--brand); opacity: 0; transform: scale(0); transition: opacity .3s, transform .3s; }
+  html[lang="en"] .langs [data-set="en"], html[lang="de"] .langs [data-set="de"] { color: var(--ink); opacity: 1; cursor: default; }
+  html[lang="en"] .langs [data-set="en"]::before, html[lang="de"] .langs [data-set="de"]::before { opacity: 1; transform: none; }
+  html[lang="en"] .langs [data-set="en"] span, html[lang="de"] .langs [data-set="de"] span { background-size: 0 1px !important; }
 
   /* чернетка: місця, які Галя має перевірити або дописати */
   .todo { background: none; color: inherit; border-bottom: 1px dashed var(--brand); }
   body.clean .todo { border: 0; }
   #draft { position: fixed; right: 16px; bottom: 14px; z-index: 5; font: 12px var(--f-mono); color: var(--mute); background: rgba(13,22,38,.8); border: 1px solid #24324a; border-radius: 3px; padding: 7px 10px; cursor: pointer; }
 
+  /* 14.12: навігація по блоках кейсу — ↑ попередній / ↓ наступний (також J / K) */
+  #secnav { position: fixed; right: 16px; bottom: 56px; z-index: 5; display: flex; flex-direction: column; gap: 8px; }
+  #secnav button { width: 44px; height: 44px; border-radius: 50%; font: 400 18px/1 var(--f-mono); color: var(--ink);
+    background: rgba(13,22,38,.85); border: 1px solid #24324a; cursor: pointer; opacity: .7;
+    transition: opacity .3s, transform .3s, border-color .2s, visibility .3s; }
+  #secnav button:hover { opacity: 1; border-color: var(--brand); }
+  #secnav button { position: relative; }
+  /* кільце утримання: заповнюється за 0,5 с, поки тримаєш */
+  #secnav .ring { position: absolute; inset: -3px; width: 50px; height: 50px; transform: rotate(-90deg); pointer-events: none; }
+  #secnav .ring circle { fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 144.5; stroke-dashoffset: 144.5; transition: stroke-dashoffset .15s ease-out; }
+  #secnav button.holding .ring circle { stroke-dashoffset: 0; transition: stroke-dashoffset .5s linear; }
+  /* підказка — лише при наведенні, ліворуч від кнопки */
+  #secnav .tip { position: absolute; right: 56px; top: 50%; transform: translate(6px, -50%); display: grid; gap: 6px; white-space: nowrap; text-align: right;
+    font: 400 12px/1 var(--f-mono); letter-spacing: .03em; color: var(--mute, #8FA3C0); padding: 9px 12px; border-radius: 4px;
+    background: rgba(13,22,38,.9); border: 1px solid #24324a; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+  #secnav .tip span:first-child { color: var(--ink); }
+  #secnav .tip b { color: var(--brand); font-weight: 400; }
+  @media (hover: hover) { #secnav button:hover .tip { opacity: 1; transform: translate(0, -50%); } }
+  #secnav button.holding .tip, #secnav button.held .tip { opacity: 0; }
+  #secnav button.held { opacity: 1; border-color: var(--brand); background: rgba(255,82,36,.18); }
+  #secnav button.off { opacity: 0; visibility: hidden; transform: scale(.8); }
   /* верх */
-  .top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; font-size: 14px; color: var(--mute); }
-  .top a { text-decoration: none; }
-  .top a:hover { color: var(--ink); }
-  .top .right { display: flex; gap: 28px; align-items: center; }
+  /* 14.12 v2: верхній рядок — тими ж тихими підписами, що й на головній (Cascadia, піксельні іконки, помаранчева лінія) */
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; font: 400 12px/1 var(--f-mono); letter-spacing: .04em; color: var(--mute); }
+  .top .right { display: flex; gap: 40px; align-items: center; }
+  .top a.back, .top .langs button { display: flex; align-items: center; gap: 10px; padding: 6px 0; text-decoration: none; color: var(--mute); opacity: .75; transition: opacity .3s; }
+  .top a.back:hover, .top .langs button:hover { opacity: 1; }
+  .top a.back span, .top .langs button span { background: linear-gradient(var(--brand), var(--brand)) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
+  .top a.back:hover span, .top .langs button:hover span { background-size: 100% 1px; color: var(--ink); }
+  /* іконка «назад»: піксельна стрілка, на наведенні відступає ліворуч */
+  .ic-bk { display: grid; grid-template-columns: repeat(7, 2px); grid-auto-rows: 2px; gap: 1px; transition: transform .35s ease; }
+  .ic-bk b { background: var(--mute); transition: background .3s; } .ic-bk b.o { background: transparent; }
+  .top a.back:hover .ic-bk { transform: translateX(-4px); }
+  .top a.back:hover .ic-bk b:not(.o) { background: var(--brand); }
+  .top .pg { opacity: .6; }
 
   /* обкладинка */
   .cover { position: relative; aspect-ratio: 1440 / 900; border-radius: 6px; overflow: hidden; }
@@ -56,7 +90,14 @@
   .meta dd { margin: 0; }
 
   /* текстові секції */
-  section { padding: 96px 0; border-bottom: 1px solid var(--line); }
+  /* 14.12 відбивки: між розділами — довга лінія від лівого краю тексту до правого краю вікна;
+     між екранами всередині розділу — коротка, у межах колонки */
+  html { overflow-x: clip; }
+  section, .intro { position: relative; border-bottom: 0 !important; }
+  section { padding: 96px 0; }
+  section::after, .intro::after { content: ''; position: absolute; left: 0; bottom: 0; height: 1px;
+    right: calc((100% - 100vw) / 2); background: var(--line); }
+  .moment + .moment { margin-top: 80px; padding-top: 80px; border-top: 1px solid var(--line); }
   .sec { display: grid; grid-template-columns: 300px 1fr; gap: 72px; }
   #covsw { position: fixed; left: 16px; bottom: 14px; z-index: 5; font: 12px var(--f-mono); color: var(--mute); background: rgba(13,22,38,.8); border: 1px solid #24324a; border-radius: 3px; padding: 7px 10px; cursor: pointer; }
   body.clean #covsw { display: none; }
@@ -76,20 +117,31 @@
   .rule { margin-top: 40px; font: 400 40px/1.2 var(--f-display); }
   .rule i { font-style: normal; color: var(--mute); padding: 0 .3em; }
 
-  /* ключові моменти: екран на градієнті обкладинки + одна думка */
-  .moment { display: grid; grid-template-columns: 1fr 1.6fr; gap: 72px; align-items: center; padding: 72px 0; }
-  .moment.flip { grid-template-columns: 1.6fr 1fr; }
-  .moment.flip .say { order: 2; }
-  .say .num { font: 400 14px var(--f-mono); color: var(--pink); margin-bottom: 18px; }
-  .say h3 { margin: 0 0 20px; font: 400 40px/1.15 var(--f-display); }
-  .say p { margin: 0; color: var(--ink); }
-  .stage { position: relative; border-radius: 6px; overflow: hidden; padding: 6% 7%;
+  /* обкладинка кейсу: живий градієнт + найсильніший екран, що виглядає знизу (14.12) */
+  .cover .hero-shot { position: absolute; left: 50%; top: 50%; width: 86%;   /* 14.12: як у .stage (поля 7%) */ transform: translate(-50%, -50%);
+    border-radius: 8px; box-shadow: 0 30px 90px rgba(40,10,90,.35); }
+
+  /* ключові моменти (14.12): один під одним — текст вузькою колонкою, під ним екран на всю ширину.
+     Ритм дають деталі: на частині екранів збільшений фрагмент, де «живе» рішення */
+  .moment { padding: 72px 0 0; }
+  .moment:first-of-type { padding-top: 72px; }
+  .moment .say { display: grid; grid-template-columns: 300px 1fr; gap: 72px; margin-bottom: 40px; }
+  .say .num { font: 400 14px var(--f-mono); color: var(--brand); padding-top: 14px; }
+  .say h3 { margin: 0 0 16px; font: 400 40px/1.15 var(--f-display); }
+  .say p { margin: 0; color: var(--ink); max-width: 640px; }
+  .stage { position: relative; border-radius: 6px; overflow: hidden; padding: 5% 7%;
     background:
-      radial-gradient(60% 70% at 85% 15%, rgba(193,61,235,.55), transparent 70%),
-      radial-gradient(60% 70% at 15% 10%, rgba(75,31,224,.6), transparent 70%),
-      radial-gradient(55% 60% at 20% 100%, rgba(244,114,182,.45), transparent 70%),
-      radial-gradient(45% 50% at 85% 90%, rgba(253,230,138,.25), transparent 70%),
-      #1A1033; }
+      radial-gradient(60% 70% at 85% 15%, rgba(193,61,235,.75), transparent 70%),
+      radial-gradient(60% 70% at 15% 10%, rgba(75,31,224,.7), transparent 70%),
+      radial-gradient(55% 60% at 20% 100%, rgba(244,114,182,.7), transparent 70%),
+      radial-gradient(45% 50% at 85% 90%, rgba(253,230,138,.6), transparent 70%),
+      #B98AE8; }
+  .stage .shot { box-shadow: 0 24px 70px rgba(40,10,90,.35); }
+  /* збільшений фрагмент: та сама картинка, вирізана через background (data-crop="x,y,w,h" у пікселях файлу) */
+  .zoom { position: absolute; bottom: 5%; width: 36%; border-radius: 8px; background-repeat: no-repeat; background-color: #fff;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.7), 0 30px 80px rgba(40,10,90,.5); }
+  .zoom.r { right: 3%; }
+  .zoom.l { left: 3%; }
 
   /* знімки екранів: якщо файлу ще нема — видно пунктирне місце з назвою файлу */
   .shot { display: block; width: 100%; border-radius: 6px; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
@@ -105,8 +157,9 @@
 
   @media (max-width: 900px) {
     :root { --m: 20px; }
-    .intro, .sec, .moment, .moment.flip, .personas { grid-template-columns: 1fr; gap: 32px; }
-    .moment.flip .say { order: 0; }
+    .intro, .sec, .moment .say, .personas { grid-template-columns: 1fr; gap: 32px; }
+    .moment .say { gap: 8px; }
+    .zoom { width: 48%; }
     .intro h1 { font-size: 56px; }
     .grid { grid-template-columns: 1fr 1fr; }
     .next a { font-size: 36px; }
@@ -114,18 +167,21 @@
 </style>
 </head>
 <body>
+<canvas id="bgpx" aria-hidden="true"></canvas>
+<div id="secnav"><button id="nvup" type="button" aria-label="Previous section, hold for top"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/></svg><span class="ar">↑</span><span class="tip"><span data-tip="up1"></span><span data-tip="up2"></span></span></button><button id="nvdn" type="button" aria-label="Next section, hold for end"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/></svg><span class="ar">↓</span><span class="tip"><span data-tip="dn1"></span><span data-tip="dn2"></span></span></button></div>
 <button id="draft">Чернетка: позначки видно</button>
 <div class="wrap">
 
   <div class="top">
-    <a href="./">← Halyna Ryshkova</a>
+    <a href="./" class="back"><i class="ic-bk"><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b></i><span>Halyna Ryshkova</span></a>
     <div class="right">
-      <div class="langs"><button data-set="en">EN</button><button data-set="de">DE</button></div>
-      <span>01 / 03</span>
+      <button type="button" class="ct" data-contact><i class="ic-ml"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>contact</span></button>
+      <div class="langs"><button data-set="en"><span>EN</span></button><button data-set="de"><span>DE</span></button></div>
+      <span class="pg">01 / 03</span>
     </div>
   </div>
 
-  <div class="cover"><canvas id="cov"></canvas></div>
+  <div class="cover"><canvas id="cov"></canvas><img class="hero-shot" src="case-immotion/00-home.png" alt="Immotion — moderator home"></div>
 
   <div class="intro">
     <h1>Immotion</h1>
@@ -160,20 +216,20 @@
     <div class="body">
       <h2 data-l="en">Reddit instead of a lab</h2>
       <h2 data-l="de">Reddit statt Labor</h2>
-      <p data-l="en">I had no real moderators to talk to, so I went where people speak openly: Reddit. I read through <span class="todo">[how many]</span> threads by moderators, renters and owners and wrote down their pain points and motives. Method: desk research / social listening. The personas grew out of this.</p>
-      <p data-l="de">Echte Moderatoren hatte ich nicht zur Hand, also ging ich dorthin, wo Menschen offen sprechen: Reddit. Ich habe <span class="todo">[wie viele]</span> Threads von Moderatoren, Mietern und Eigentümern gelesen und ihre Probleme und Motive notiert. Methode: Desk Research / Social Listening. Daraus entstanden die Personas.</p>
+      <p data-l="en">I had no real moderators to talk to, so I went where people speak openly: Reddit. I read through <span class="todo">[how many]</span> threads by moderators, renters and owners and wrote down their pain points and motives. Method: desk research / social listening. Two user roles grew out of this.</p>
+      <p data-l="de">Echte Moderatoren hatte ich nicht zur Hand, also ging ich dorthin, wo Menschen offen sprechen: Reddit. Ich habe <span class="todo">[wie viele]</span> Threads von Moderatoren, Mietern und Eigentümern gelesen und ihre Probleme und Motive notiert. Methode: Desk Research / Social Listening. Daraus entstanden zwei Nutzerrollen.</p>
       <div class="personas">
         <div class="persona">
-          <h3>Olga</h3>
-          <div class="who"><span data-l="en">moderator <span class="todo">[age, experience]</span></span><span data-l="de">Moderatorin <span class="todo">[Alter, Erfahrung]</span></span></div>
-          <p data-l="en"><span class="k">Wants:</span> to clear the queue by the end of her shift without mistakes.</p>
+          <h3 data-l="en">Moderator</h3><h3 data-l="de">Moderation</h3>
+          <div class="who"><span data-l="en">reviews hundreds of listings per shift</span><span data-l="de">prüft Hunderte Inserate pro Schicht</span></div>
+          <p data-l="en"><span class="k">Wants:</span> to clear the queue by the end of the shift without mistakes.</p>
           <p data-l="de"><span class="k">Will:</span> die Warteschlange bis Schichtende abarbeiten, ohne Fehler.</p>
           <p data-l="en"><span class="k">Fears:</span> missing a fraudster or unfairly blocking an honest owner.</p>
           <p data-l="de"><span class="k">Fürchtet:</span> einen Betrüger zu übersehen oder einen ehrlichen Eigentümer zu Unrecht zu sperren.</p>
         </div>
         <div class="persona">
-          <h3><span class="todo">[name]</span></h3>
-          <div class="who"><span data-l="en">listing owner <span class="todo">[details]</span></span><span data-l="de">Inserent <span class="todo">[Details]</span></span></div>
+          <h3 data-l="en">Listing owner</h3><h3 data-l="de">Inserent</h3>
+          <div class="who"><span data-l="en">landlord or agent who publishes a listing</span><span data-l="de">Vermieter oder Makler, der ein Inserat veröffentlicht</span></div>
           <p data-l="en"><span class="k">Wants:</span> to get the listing published quickly.</p>
           <p data-l="de"><span class="k">Will:</span> das Inserat schnell veröffentlichen.</p>
           <p data-l="en"><span class="k">Frustrated by:</span> rejections without a reason — no idea what to fix.</p>
@@ -191,48 +247,48 @@
     <div class="label" style="margin-bottom:8px"><b>03</b><span data-l="en">Key decisions</span><span data-l="de">Schlüsselentscheidungen</span></div>
 
     <div class="moment">
-      <div class="say"><div class="num">01 / 05</div>
-        <h3 data-l="en">Olga knows where to start</h3>
-        <h3 data-l="de">Olga weiß, wo sie anfängt</h3>
-        <p data-l="en">The queue isn't sorted by arrival time but by the rule: suspected fraud first, then high risk, then the oldest. Olga starts her shift and sees what matters most right away.</p>
-        <p data-l="de">Die Warteschlange ist nicht nach Eingang sortiert, sondern nach der Regel: zuerst Betrugsverdacht, dann hohes Risiko, dann die ältesten. Olga beginnt ihre Schicht und sieht sofort das Wichtigste.</p></div>
-      <div class="stage"><img class="shot" data-src="01-queue.png" alt="Queue with priority"></div>
-    </div>
-
-    <div class="moment flip">
-      <div class="say"><div class="num">02 / 05</div>
-        <h3 data-l="en">AI prepares, Olga decides</h3>
-        <h3 data-l="de">Die KI bereitet vor, Olga entscheidet</h3>
-        <p data-l="en">The system highlights suspicious signals and explains why they look suspicious. But a human presses the button: the hint helps, it doesn't replace the decision.</p>
-        <p data-l="de">Das System markiert verdächtige Signale und erklärt, warum sie verdächtig sind. Aber den Knopf drückt ein Mensch: Der Hinweis hilft, er ersetzt die Entscheidung nicht.</p></div>
-      <div class="stage"><img class="shot" data-src="02-risk.png" alt="Risk card with AI hint"></div>
+      <div class="say"><div class="num">01 / 05</div><div>
+        <h3 data-l="en">The moderator knows where to start</h3>
+        <h3 data-l="de">Klar, womit die Schicht beginnt</h3>
+        <p data-l="en">The queue isn't sorted by arrival time but by the rule: suspected fraud first, then high risk, then the oldest. At the start of a shift the moderator sees what matters most right away.</p>
+        <p data-l="de">Die Warteschlange ist nicht nach Eingang sortiert, sondern nach der Regel: zuerst Betrugsverdacht, dann hohes Risiko, dann die ältesten. Zu Schichtbeginn ist das Wichtigste sofort sichtbar.</p></div></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/01-queue.png" alt="Queue with priority"></div>
     </div>
 
     <div class="moment">
-      <div class="say"><div class="num">03 / 05</div>
+      <div class="say"><div class="num">02 / 05</div><div>
+        <h3 data-l="en">AI prepares, a human decides</h3>
+        <h3 data-l="de">Die KI bereitet vor, der Mensch entscheidet</h3>
+        <p data-l="en">The AI scores the risk and shows which signals it is made of. The moderator can mark a signal as not relevant: the score is recalculated and the AI learns from it. The hint helps, but the decision — and the correction — stay with a human.</p>
+        <p data-l="de">Die KI bewertet das Risiko und zeigt, aus welchen Signalen es besteht. Ein Signal lässt sich als nicht relevant markieren: Der Wert wird neu berechnet, und die KI lernt daraus. Der Hinweis hilft, aber Entscheidung und Korrektur bleiben beim Menschen.</p></div></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/06-ai.png" alt="Risk signals with weights, one marked as not relevant"><div class="zoom l" data-img="case-immotion/06-ai.png" data-crop="1030,112,380,160"></div></div>
+    </div>
+
+    <div class="moment">
+      <div class="say"><div class="num">03 / 05</div><div>
         <h3 data-l="en">The owner knows what to fix</h3>
         <h3 data-l="de">Der Inserent weiß, was zu korrigieren ist</h3>
         <p data-l="en">A listing can only be rejected with a reason and a comment. Instead of a flat “rejected”, the owner gets clear instructions.</p>
-        <p data-l="de">Ein Inserat lässt sich nur mit Grund und Kommentar ablehnen. Statt eines knappen „abgelehnt“ bekommt der Inserent eine klare Anleitung.</p></div>
-      <div class="stage"><img class="shot" data-src="03-reject.png" alt="Rejection with a reason"></div>
-    </div>
-
-    <div class="moment flip">
-      <div class="say"><div class="num">04 / 05</div>
-        <h3 data-l="en">No need to check everything again</h3>
-        <h3 data-l="de">Nicht alles von vorn prüfen</h3>
-        <p data-l="en">When an owner resubmits, Olga sees only what has changed. The second review becomes short.</p>
-        <p data-l="de">Reicht der Inserent erneut ein, sieht Olga nur, was sich geändert hat. Die zweite Prüfung wird kurz.</p></div>
-      <div class="stage"><img class="shot" data-src="04-changes.png" alt="What changed after resubmission"></div>
+        <p data-l="de">Ein Inserat lässt sich nur mit Grund und Kommentar ablehnen. Statt eines knappen „abgelehnt“ bekommt der Inserent eine klare Anleitung.</p></div></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/03-reject.png" alt="Rejection with a reason"></div>
     </div>
 
     <div class="moment">
-      <div class="say"><div class="num">05 / 05</div>
+      <div class="say"><div class="num">04 / 05</div><div>
+        <h3 data-l="en">No need to check everything again</h3>
+        <h3 data-l="de">Nicht alles von vorn prüfen</h3>
+        <p data-l="en">When an owner resubmits, the moderator sees only what has changed. The second review becomes short.</p>
+        <p data-l="de">Reicht der Inserent erneut ein, sind nur die Änderungen markiert. Die zweite Prüfung wird kurz.</p></div></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/04-changes.png" alt="What changed after resubmission"><div class="zoom l" data-img="case-immotion/04-changes.png" data-crop="1028,112,385,138"></div></div>
+    </div>
+
+    <div class="moment">
+      <div class="say"><div class="num">05 / 05</div><div>
         <h3 data-l="en">Fast, but safe</h3>
         <h3 data-l="de">Schnell, aber sicher</h3>
         <p data-l="en">Similar listings can be handled together. After a bulk action there are a few seconds to undo it — a mistake across dozens of listings is expensive.</p>
-        <p data-l="de">Ähnliche Inserate lassen sich gemeinsam bearbeiten. Nach einer Massenaktion bleiben einige Sekunden zum Rückgängigmachen – ein Fehler bei Dutzenden Inseraten kostet viel.</p></div>
-      <div class="stage"><img class="shot" data-src="05-bulk.png" alt="Bulk actions and undo"></div>
+        <p data-l="de">Ähnliche Inserate lassen sich gemeinsam bearbeiten. Nach einer Massenaktion bleiben einige Sekunden zum Rückgängigmachen – ein Fehler bei Dutzenden Inseraten kostet viel.</p></div></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/05-bulk.png" alt="Bulk actions and undo"><div class="zoom r" data-img="case-immotion/05-bulk.png" data-crop="997,26,418,85"></div></div>
     </div>
   </section>
 
@@ -244,8 +300,6 @@
       <p style="max-width:760px" data-l="en">Sign-in and code errors, activity log, owner profile, analytics, listings. Sign-in uses the brand colours on purpose, like a shop window. The workspace is calm and light, because it's a tool for a whole shift. <span class="todo">[check this is intended]</span></p>
       <p style="max-width:760px" data-l="de">Anmeldung und Codefehler, Aktivitätsprotokoll, Inserentenprofil, Analytics, Inseratsliste. Die Anmeldung trägt bewusst die Markenfarben, wie ein Schaufenster. Der Arbeitsbereich ist ruhig und hell, denn er ist ein Werkzeug für eine ganze Schicht. <span class="todo">[prüfen, ob so gedacht]</span></p>
       <div class="grid" id="grid"></div>
-      <div class="wide"><img class="shot" data-src="userflow.png" alt="Userflow"></div>
-      <div class="wide"><img class="shot" data-src="ui-kit.png" alt="UI kit"></div>
     </div>
   </section>
 
@@ -284,7 +338,7 @@ const GRID = 8;
 const grid = document.getElementById('grid');
 for (let i = 1; i <= GRID; i++) {
   const img = document.createElement('img'); img.className = 'shot';
-  img.dataset.src = 'grid-' + String(i).padStart(2, '0') + '.png'; img.alt = 'Screen ' + i;
+  img.dataset.src = 'case-immotion/grid-' + String(i).padStart(2, '0') + '.png'; img.alt = 'Screen ' + i;
   grid.appendChild(img);
 }
 document.querySelectorAll('img[data-src]').forEach(img => {
@@ -295,7 +349,58 @@ document.querySelectorAll('img[data-src]').forEach(img => {
   };
   img.src = img.dataset.src;
 });
-document.getElementById('draft').onclick = e => {
+// збільшені фрагменти: вирізаємо прямокутник із того самого файлу
+document.querySelectorAll('.zoom[data-crop]').forEach(z => {
+  const [x, y, w, h] = z.dataset.crop.split(',').map(Number);
+  const im = new Image();
+  im.onload = () => {
+    const W = im.naturalWidth, H = im.naturalHeight;
+    z.style.aspectRatio = w + ' / ' + h;
+    z.style.backgroundImage = 'url(' + z.dataset.img + ')';
+    z.style.backgroundSize = (W / w * 100) + '% auto';
+    z.style.backgroundPosition = (x / (W - w) * 100) + '% ' + (y / (H - h) * 100) + '%';
+  };
+  im.onerror = () => z.remove();
+  im.src = z.dataset.img;
+});
+// навігація по блоках: обкладинка, вступ, розділи, кожен ключовий момент, «наступний проєкт»
+(() => {
+  const up = document.getElementById('nvup'), dn = document.getElementById('nvdn'), GAP = 24;
+  const TIP = { en: { up1: 'click — previous section', up2: 'hold — <b>to the top</b>', dn1: 'click — next section', dn2: 'hold — <b>to the end</b>' },
+                de: { up1: 'Klick — voriger Abschnitt', up2: 'halten — <b>nach oben</b>', dn1: 'Klick — nächster Abschnitt', dn2: 'halten — <b>bis zum Ende</b>' } };
+  const tips = () => { const L = TIP[document.documentElement.lang] || TIP.en; document.querySelectorAll('#secnav [data-tip]').forEach(s => s.innerHTML = L[s.dataset.tip]); };
+  new MutationObserver(tips).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); tips();
+  const stops = () => {
+    const ys = [...document.querySelectorAll('.intro, section, .moment, .next')]
+      .map(e => Math.round(e.getBoundingClientRect().top + scrollY)).sort((a, b) => a - b);
+    const out = [0]; ys.forEach(y => { if (y - out[out.length - 1] > 120) out.push(y); });
+    return out;
+  };
+  const max = () => document.documentElement.scrollHeight - innerHeight;
+  const go = dir => {
+    const s = stops(), y = scrollY + GAP;
+    let to = dir > 0 ? s.find(v => v > y + 8) : [...s].reverse().find(v => v < y - 8);
+    if (to === undefined) to = dir > 0 ? max() : 0;
+    scrollTo({ top: Math.max(0, to - GAP), behavior: 'smooth' });
+  };
+  const upd = () => { up.classList.toggle('off', scrollY < 10); dn.classList.toggle('off', scrollY > max() - 10); };
+  // коротке натискання — сусідній блок; утримання ~0,5 с — на самий верх / в кінець (кнопка підсвічується, коли спрацювало)
+  [[up, -1], [dn, 1]].forEach(([b, dir]) => {
+    let timer = null, long = false;
+    b.addEventListener('pointerdown', e => { if (e.button !== 0) return; long = false; b.classList.add('holding');
+      timer = setTimeout(() => { long = true; b.classList.add('held');
+        scrollTo({ top: dir > 0 ? max() : 0, behavior: 'smooth' }); }, 500); });
+    const end = () => { clearTimeout(timer); timer = null; b.classList.remove('holding'); setTimeout(() => b.classList.remove('held'), 400); };
+    b.addEventListener('pointerup', end); b.addEventListener('pointerleave', end); b.addEventListener('pointercancel', end);
+    b.addEventListener('click', () => { if (!long) go(dir); long = false; b.blur(); });
+  });
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input, textarea')) return;
+    if ('jJоО'.includes(e.key)) go(1);
+    if ('kKлЛ'.includes(e.key)) go(-1);
+  });
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+})();document.getElementById('draft').onclick = e => {
   const c = document.body.classList.toggle('clean');
   e.target.textContent = c ? 'Чернетка: позначки сховано' : 'Чернетка: позначки видно';
 };
@@ -350,12 +455,177 @@ document.getElementById('draft').onclick = e => {
     // світлий варіант (13.12, Галя: темний із зерном виглядає брудно): без чорної вуалі й без зерна
     if (!LIGHT) { cx.fillStyle = 'rgba(0,0,0,0.35)'; cx.fillRect(0, 0, W, H);
       cx.fillStyle = cx.createPattern(noise, 'repeat'); cx.fillRect(0, 0, W, H); }
-    cx.setTransform(S, 0, 0, S, 0, 0); cx.fillStyle = '#fff'; cx.fill(WORD);
+    // 14.12: Галя — слово «immotion» на обкладинці кейсу не потрібне, лише тло (WORD лишився для ?cover=dark не використовується)
     requestAnimationFrame(frame);
   }
   addEventListener('resize', resize);
   resize(); requestAnimationFrame(frame);
 })();
+
+// ── тло: те саме піксельне поле, що на головній (плями на орбітах + «дихання», 4 розміри квадратиків,
+//    рідкі помаранчеві зорі), але без курсора (14.12, Галя)
+(() => {
+  const cv = document.getElementById('bgpx');
+  const gl = cv.getContext('webgl2', { antialias: false });
+  if (!gl) return;
+  const DPR = Math.min(devicePixelRatio || 1, 2), CELL = 7, ACT = 0.4;
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+  const C = ['#05070D', '#091020', '#0C152B', '#101B34'].map(hex), STAR = hex('#C9552E'), BG = [0.02, 0.03, 0.06];
+  const FS = `#version 300 es
+precision highp float; out vec4 o;
+uniform vec2 uRes; uniform float uGp, uTime, uAct; uniform vec3 uBg, uC0, uC1, uC2, uC3, uStar;
+float h21(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
+float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
+  return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y); }
+float fbm(vec2 p){ float s = 0., a = .5; for(int i=0;i<4;i++){ s += a*vnoise(p); p = p*2.03 + 1.7; a *= .5; } return s/.9375; }
+float orb(vec2 p, vec2 c, vec2 amp, float ph, float r, float T){
+  float w = 6.2831853/16.; vec2 cc = c + vec2(amp.x*cos(w*T + ph), amp.y*sin(w*T + ph));
+  float rr = r*(1. + .1*sin(w*1.7*T + ph*2.)); vec2 d = p - cc; return exp(-dot(d, d)/(rr*rr)); }
+float blobs(vec2 p, float T){
+  return orb(p, vec2(.10,.12), vec2(.12,.15), 0.0, .46, T)*.5 + orb(p, vec2(.18,.90), vec2(.14,.12), 4.4, .46, T)*.45
+       + orb(p, vec2(.50,.50), vec2(.16,.18), 1.3, .42, T)*.4 + orb(p, vec2(.85,.10), vec2(.18,.12), 3.2, .44, T)*.45
+       + orb(p, vec2(.92,.85), vec2(.15,.16), 2.6, .46, T)*.45 + orb(p, vec2(1.28,.45), vec2(.16,.18), 5.6, .42, T)*.4
+       + orb(p, vec2(1.66,.12), vec2(.13,.14), 5.1, .46, T)*.5 + orb(p, vec2(1.62,.88), vec2(.12,.15), 3.9, .46, T)*.5; }
+float breath(vec2 p, float t){
+  vec2 w = vec2(fbm(p*.8 + vec2(t*.7, -t*.45)), fbm(p*.8 + vec2(-t*.5, t*.6) + 4.3));
+  return fbm(p*1.25 + (w - .5)*1.8 + vec2(t*.25, t*.18)); }
+vec3 gradMap(float b){
+  if (b < .36) return mix(uC0, uC1, smoothstep(0., .36, b));
+  if (b < .70) return mix(uC1, uC2, smoothstep(.36, .70, b));
+  return mix(uC2, uC3, smoothstep(.70, 1., b)); }
+void main(){
+  vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+  vec2 cell = floor(fc/uGp), q = fract(fc/uGp) - .5, cc = (cell + .5)*uGp;
+  vec2 p = cc/uRes.y; float t = uTime*(.012 + .045*uAct);
+  vec2 pb = vec2(p.x*1.78/(uRes.x/uRes.y), p.y);
+  float field = blobs(pb, uTime) + (breath(p, t) - .5)*.4;
+  float b = clamp(pow(smoothstep(.1, .95, field), 1.35)*(.72 + .28*uAct), 0., .9);
+  float lvl = clamp(floor(b*3. + h21(cell + 3.9)), 0., 3.)/3.;
+  float on = step(max(abs(q.x), abs(q.y)), .5*(.16 + .5*lvl));
+  vec3 col = mix(uBg, gradMap(b), on);
+  float sr = h21(cell + 11.3);
+  if (sr < .005) { float tw = pow(max(0., sin(uTime*(.35 + sr*90.) + h21(cell + 2.1)*40.)), 8.);
+    col = mix(col, uStar, step(max(abs(q.x), abs(q.y)), .5*(.3 + .25*tw))*tw*.75); }
+  o = vec4(col, 1.);
+}`;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, '#version 300 es\nin vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(pr, n);
+  gl.uniform1f(U('uGp'), CELL * DPR); gl.uniform1f(U('uAct'), ACT); gl.uniform3fv(U('uBg'), BG);
+  ['uC0', 'uC1', 'uC2', 'uC3'].forEach((n, i) => gl.uniform3fv(U(n), C[i])); gl.uniform3fv(U('uStar'), STAR);
+  const uRes = U('uRes'), uTime = U('uTime');
+  function size() { cv.width = Math.round(innerWidth * DPR); cv.height = Math.round(innerHeight * DPR);
+    gl.viewport(0, 0, cv.width, cv.height); gl.uniform2f(uRes, cv.width, cv.height); }
+  addEventListener('resize', size); size();
+  const t0 = performance.now(); let lastF = 0;
+  (function loop(now) {
+    if (now - lastF > 33) { lastF = now; gl.uniform1f(uTime, (now - t0) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    requestAnimationFrame(loop);
+  })(t0);
+})();
 </script>
+<!-- 14.12: панель «contact» — спільна для головної й кейсу (вставляє build.ps1 на місце __CONTACT__) -->
+<style>
+  #cpanel { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: flex-end; pointer-events: none; }
+  #cpanel .veil { position: absolute; inset: 0; background: rgba(5,7,13,.55); opacity: 0; transition: opacity .4s; }
+  #cpanel .box { position: relative; width: min(560px, 100%); height: 100%; box-sizing: border-box; padding: 0 64px;
+    display: flex; flex-direction: column; justify-content: center; gap: 56px;
+    background: rgba(9,16,32,.96); border-left: 1px solid #1C2740;
+    transform: translateX(100%); transition: transform .55s cubic-bezier(.4,0,.2,1); }
+  #cpanel.on { pointer-events: auto; }
+  #cpanel.on .veil { opacity: 1; }
+  #cpanel.on .box { transform: none; }
+  #cpanel .lab { display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+    font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; }
+  #cpanel .lab::before { content: ''; width: 3px; height: 3px; background: #FF5224; }
+  #cpanel .big { display: inline-block; padding-bottom: 6px; font: 200 32px/1.15 magneta, Georgia, serif; white-space: nowrap; color: #E8ECF4;
+    text-decoration: none; cursor: pointer; background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; border: 0;
+    transition: background-size .4s ease, color .3s; text-align: left; }
+  #cpanel .big:hover, #cpanel .big:focus-visible { background-size: 100% 1px; color: #fff; }
+  #cpanel .hint { margin-top: 12px; font: 400 12px/1.4 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #8FA3C0; letter-spacing: .03em; }
+  #cpanel .hint a { color: inherit; }
+  #cpanel .hint a:hover { color: #E8ECF4; }
+  #cpanel .hint.ok { color: #FF5224; }
+  #cpanel .x { position: absolute; top: 32px; right: 40px; display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer;
+    font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; }
+  #cpanel .x:hover { color: #E8ECF4; }
+  /* іконка «закрити»: піксельний хрестик */
+  #cpanel .ic-x { display: grid; grid-template-columns: repeat(5, 2px); grid-auto-rows: 2px; gap: 1px; transition: transform .35s ease; }
+  #cpanel .ic-x b { background: currentColor; } #cpanel .ic-x b.o { background: transparent; }
+  #cpanel .x:hover .ic-x { transform: rotate(90deg); color: #FF5224; }
+  /* іконка «contact»: піксельний конверт; на наведенні злітає на 2 px і стає помаранчевим (трансформ — меню не смикається) */
+  .ic-ml { display: grid; grid-template-columns: repeat(7, 2px); grid-auto-rows: 2px; gap: 1px; transition: transform .3s ease; }
+  .ic-ml b { background: currentColor; transition: background .3s; } .ic-ml b.o { background: transparent; }
+  [data-contact]:hover .ic-ml { transform: translateY(-2px); }
+  [data-contact]:hover .ic-ml b:not(.o) { background: #FF5224; }
+  /* пункт меню на сторінці кейсу */
+  .top .ct { display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer; font: inherit; letter-spacing: inherit; color: var(--mute, #8FA3C0); opacity: .75; transition: opacity .3s; }
+  .top .ct:hover { opacity: 1; }
+  .top .ct span { background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
+  .top .ct:hover span { background-size: 100% 1px; color: var(--ink, #E8ECF4); }
+  @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
+</style>
+<div id="cpanel" aria-hidden="true">
+  <div class="veil"></div>
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="cp-t1">
+    <button class="x" type="button"><i class="ic-x"><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b></i><span data-c="close">close</span></button>
+    <div>
+      <div class="lab" id="cp-t1">e-mail</div>
+      <button class="big" type="button" id="cp-mail">halynaryshkova@gmail.com</button>
+      <div class="hint" id="cp-hint"></div>
+    </div>
+    <div>
+      <div class="lab">LinkedIn</div>
+      <a class="big" href="https://www.linkedin.com/in/halyna-ryshkova-b67249237" target="_blank" rel="noopener">Halyna Ryshkova ↗</a>
+    </div>
+    <div id="cp-call" hidden>
+      <div class="lab" data-c="call">book a call</div>
+      <a class="big" id="cp-call-a" target="_blank" rel="noopener"><span data-c="callt">20 min · Google Meet</span> ↗</a>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  const MAIL = 'halynaryshkova@gmail.com';
+  // «book a call»: вставити сюди посилання на сторінку бронювання Google Calendar (Appointment schedule). Порожньо — блок схований.
+  const CALL_URL = '';
+  const L = {
+    en: { menu: 'contact', close: 'close', copy: 'click to copy · or <a href="mailto:' + MAIL + '">open mail app</a>', ok: 'copied ✓', call: 'book a call', callt: '20 min · Google Meet' },
+    de: { menu: 'Kontakt', close: 'schließen', copy: 'zum Kopieren klicken · oder <a href="mailto:' + MAIL + '">Mail-App öffnen</a>', ok: 'kopiert ✓', call: 'Termin buchen', callt: '20 Min. · Google Meet' },
+  };
+  const p = document.getElementById('cpanel'), hint = document.getElementById('cp-hint');
+  const t = () => L[document.documentElement.lang] || L.en;
+  const label = () => {
+    document.querySelectorAll('[data-contact] span').forEach(s => s.textContent = t().menu);
+    p.querySelector('[data-c="close"]').textContent = t().close;
+    p.querySelector('[data-c="call"]').textContent = t().call; p.querySelector('[data-c="callt"]').textContent = t().callt;
+    hint.classList.remove('ok'); hint.innerHTML = t().copy;
+  };
+  let back = null;
+  const open = () => { back = document.activeElement; label(); p.classList.add('on'); p.setAttribute('aria-hidden', 'false'); setTimeout(() => p.querySelector('.x').focus(), 50); };
+  const close = () => { p.classList.remove('on'); p.setAttribute('aria-hidden', 'true'); if (back && back.focus) back.focus(); };
+  document.querySelectorAll('[data-contact]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); open(); b.blur(); }));
+  p.querySelector('.veil').onclick = close; p.querySelector('.x').onclick = close;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && p.classList.contains('on')) { e.stopImmediatePropagation(); close(); } }, true);
+  // поки панель відкрита — гарячі клавіші сторінки (R, P, F, J, K) не спрацьовують
+  ['keydown'].forEach(ev => addEventListener(ev, e => { if (p.classList.contains('on') && e.key !== 'Tab' && e.key !== 'Enter' && e.key !== ' ') e.stopImmediatePropagation(); }, true));
+  document.getElementById('cp-mail').onclick = () => {
+    const done = () => { hint.classList.add('ok'); hint.textContent = t().ok; setTimeout(label, 2200); };
+    if (navigator.clipboard) navigator.clipboard.writeText(MAIL).then(done, () => { location.href = 'mailto:' + MAIL; });
+    else location.href = 'mailto:' + MAIL;
+  };
+  if (CALL_URL) { document.getElementById('cp-call-a').href = CALL_URL; document.getElementById('cp-call').hidden = false; }
+  new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  label();
+})();
+</script>
+
 </body>
 </html>
