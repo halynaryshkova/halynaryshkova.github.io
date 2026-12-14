@@ -229,6 +229,9 @@
   /* 14.12: колір фону трохи тихіший (−20 % насиченості), лише тло */
   .stage::before, .rf-cover::before, .vv-cover::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #808080; mix-blend-mode: saturation; opacity: .2; pointer-events: none; }
   canvas.cells { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+  /* 14.12: посилання на живий сайт — видно, що клікабельне */
+  a.live { color: var(--brand); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 1px; transition: opacity .2s; }
+  a.live:hover { opacity: .75; }
 </style>
 </head>
 <body>
@@ -259,7 +262,7 @@
         <dd><span data-l="en">Logo, UI redesign, type system</span><span data-l="de">Logo, UI-Redesign, Typografie-System</span></dd>
         <dt><span data-l="en">Type</span><span data-l="de">Art</span></dt>
         <dd><span data-l="en">Real project, in-house</span><span data-l="de">Echtes Projekt, inhouse</span></dd>
-        <dt>Status</dt><dd><a href="https://vivere-pflege.de" target="_blank" rel="noopener">Live · vivere-pflege.de</a></dd>
+        <dt>Status</dt><dd>Live · <a class="live" href="https://vivere-pflege.de" target="_blank" rel="noopener">vivere-pflege.de ↗</a></dd>
         <dt>Tools</dt><dd>Figma</dd>
       </dl>
     </div>
@@ -355,7 +358,7 @@
       <h2 data-l="de">Ergebnis</h2>
       <p data-l="en">The same content and structure, but one visual language: the developer now builds from a Figma file and a type document instead of guessing.</p>
       <p data-l="de">Gleicher Inhalt, gleiche Struktur, aber eine visuelle Sprache: Der Entwickler baut jetzt nach einer Figma-Datei und einem Typografie-Dokument, statt zu raten.</p>
-      <p data-l="en">The new version is live: <a href="https://vivere-pflege.de" target="_blank" rel="noopener">vivere-pflege.de</a></p><p data-l="de">Die neue Version ist live: <a href="https://vivere-pflege.de" target="_blank" rel="noopener">vivere-pflege.de</a></p>
+      <p data-l="en">The new version is live: <a class="live" href="https://vivere-pflege.de" target="_blank" rel="noopener">vivere-pflege.de ↗</a></p><p data-l="de">Die neue Version ist live: <a class="live" href="https://vivere-pflege.de" target="_blank" rel="noopener">vivere-pflege.de ↗</a></p>
     </div>
   </section>
 
