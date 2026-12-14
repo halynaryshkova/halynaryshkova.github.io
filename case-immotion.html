@@ -178,6 +178,8 @@
   .stage, .rf-cover, .vv-cover { isolation: isolate; }
   /* 14.12: колір фону трохи тихіший (−20 % насиченості), лише тло */
   .stage::before, .rf-cover::before, .vv-cover::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #808080; mix-blend-mode: saturation; opacity: .2; pointer-events: none; }
+  .cover canvas.cells { z-index: auto; }
+  #cov { filter: saturate(.8); }   /* 14.12: обкладинка — так само −20 % насиченості, як фони під екранами */
   canvas.cells { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 </style>
 </head>
@@ -640,8 +642,8 @@ void main(){
 (() => {
   const P = 3, R = 140, GAP = 'rgba(7,11,20,.1)', WASH = 'rgba(0,0,0,0)';   // 14.12: дрібні клітинки (3 px), колір фону як був
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const items = [...document.querySelectorAll('.stage, .rf-cover, .vv-cover')].map(el => {
-    const c = document.createElement('canvas'); c.className = 'cells'; el.prepend(c);
+  const items = [...document.querySelectorAll('.cover, .stage, .rf-cover, .vv-cover')].map(el => {
+    const c = document.createElement('canvas'); c.className = 'cells'; const cv = el.querySelector('#cov'); if (cv) cv.after(c); else el.prepend(c);   // 14.12: і на обкладинці — над живим градієнтом, під екраном
     const it = { el, c, g: c.getContext('2d'), w: 0, h: 0, on: false, mx: -1e4, my: -1e4, hv: 0 };
     el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); it.mx = e.clientX - r.left; it.my = e.clientY - r.top; });
     el.addEventListener('pointerleave', () => { it.mx = it.my = -1e4; });
