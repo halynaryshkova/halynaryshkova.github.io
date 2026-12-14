@@ -163,6 +163,12 @@
     .intro h1 { font-size: 56px; }
     .grid { grid-template-columns: 1fr 1fr; }
     .next a { font-size: 36px; }
+    /* 14.12: фіолетово-рожеві підкладки під екранами — на виліт, від краю до краю */
+    .cover, .stage { margin-left: calc(-1 * var(--m)); margin-right: calc(-1 * var(--m)); border-radius: 0; }
+    /* верхній рядок: без «01 / 03», щільніше */
+    .top .pg { display: none; }
+    .top .right { gap: 20px; }
+    .langs { gap: 12px; }
   }
 </style>
 </head>
@@ -561,9 +567,9 @@ void main(){
   #cpanel .ic-x b { background: currentColor; } #cpanel .ic-x b.o { background: transparent; }
   #cpanel .x:hover .ic-x { transform: rotate(90deg); color: #FF5224; }
   /* іконка «contact»: піксельний конверт; на наведенні злітає на 2 px і стає помаранчевим (трансформ — меню не смикається) */
-  .ic-ml { display: grid; grid-template-columns: repeat(7, 2px); grid-auto-rows: 2px; gap: 1px; transition: transform .3s ease; }
+  .ic-ml { display: grid; grid-template-columns: repeat(7, 2px); grid-auto-rows: 2px; gap: 1px; transform: translateY(-2px); transition: transform .3s ease; }   /* 14.12: на 2 px вище — по середині малих літер */
   .ic-ml b { background: currentColor; transition: background .3s; } .ic-ml b.o { background: transparent; }
-  [data-contact]:hover .ic-ml { transform: translateY(-2px); }
+  [data-contact]:hover .ic-ml { transform: translateY(-4px); }
   [data-contact]:hover .ic-ml b:not(.o) { background: #FF5224; }
   /* пункт меню на сторінці кейсу */
   .top .ct { display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer; font: inherit; letter-spacing: inherit; color: var(--mute, #8FA3C0); opacity: .75; transition: opacity .3s; }
