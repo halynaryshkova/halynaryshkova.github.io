@@ -221,6 +221,11 @@
   @keyframes sp-welcome { 0%, 59% { opacity: 0 } 68%, 93% { opacity: 1 } 100% { opacity: 0 } }
   @media (prefers-reduced-motion: reduce) { .splash .cream, .splash .logo, .splash .welcome { animation: none; } .splash .cream, .splash .welcome { opacity: 0; } }
   @media (max-width: 900px) { .stage.phones .phone { width: 44%; } }
+  /* 14.12: фон під екранами — дихаючі клітинки, як тло сайту; під курсором клітинки розкриваються */
+  .stage, .rf-cover, .vv-cover { isolation: isolate; }
+  /* 14.12: колір фону трохи тихіший (−20 % насиченості), лише тло */
+  .stage::before, .rf-cover::before, .vv-cover::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #808080; mix-blend-mode: saturation; opacity: .2; pointer-events: none; }
+  canvas.cells { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -590,5 +595,43 @@ void main(){
 })();
 </script>
 
+<script>
+// 14.12: клітинки на фонах під екранами (крок 10 px, як на головній)
+(() => {
+  const P = 3, R = 140, GAP = 'rgba(7,11,20,.1)', WASH = 'rgba(0,0,0,0)';   // 14.12: дрібні клітинки (3 px), колір фону як був
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const items = [...document.querySelectorAll('.stage, .rf-cover, .vv-cover')].map(el => {
+    const c = document.createElement('canvas'); c.className = 'cells'; el.prepend(c);
+    const it = { el, c, g: c.getContext('2d'), w: 0, h: 0, on: false, mx: -1e4, my: -1e4, hv: 0 };
+    el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(); it.mx = e.clientX - r.left; it.my = e.clientY - r.top; });
+    el.addEventListener('pointerleave', () => { it.mx = it.my = -1e4; });
+    return it;
+  });
+  const fit = it => { const r = it.el.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    it.d = d; it.w = r.width; it.h = r.height; it.c.width = Math.round(r.width * d); it.c.height = Math.round(r.height * d); };
+  const draw = (it, t) => {
+    // 14.12: швидкий варіант — сітка одним патерном; дихання = повільні м'які хвилі, що «розчиняють» щілини; курсор теж
+    const { g, w, h, d } = it; g.setTransform(d, 0, 0, d, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h);
+    if (!it.pat || it.pd !== d) {   // 14.12: плитка 64×64 клітинки; кожна — один із 3 близьких тонів (глибина, як на тлі сайту) + щілина
+      const N = 64, k = P * d, c = document.createElement('canvas'); c.width = c.height = N * k; const x = c.getContext('2d');
+      const TONES = ['rgba(255,255,255,.035)', 'rgba(7,11,20,0)', 'rgba(7,11,20,.04)']   /* 14.12: тони споріднені — ледь світліший / свій / ледь темніший */, gp = Math.max(1, Math.round(0.9 * d));
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { x.fillStyle = TONES[Math.floor(Math.random() * 3)]; x.fillRect(i * k, j * k, k, k); }
+      x.fillStyle = GAP; for (let i = 0; i < N; i++) { x.fillRect(0, i * k, N * k, gp); x.fillRect(i * k, 0, gp, N * k); }
+      it.pat = g.createPattern(c, 'repeat'); it.pat.setTransform(new DOMMatrix([1 / d, 0, 0, 1 / d, 0, 0])); it.pd = d; }
+    g.fillStyle = it.pat; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = 'destination-out';
+    const blob = (x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    const m = Math.max(w, h);
+    blob(w * (0.5 + 0.4 * Math.sin(t * 0.21)), h * (0.5 + 0.4 * Math.cos(t * 0.17)), m * 0.45, 0.75);
+    blob(w * (0.5 + 0.45 * Math.cos(t * 0.13 + 2)), h * (0.5 + 0.45 * Math.sin(t * 0.19 + 1)), m * 0.35, 0.6);
+    if (it.mx > -1e3) blob(it.mx, it.my, R, 1);
+  };  const io = new IntersectionObserver(es => es.forEach(e => { const it = items.find(i => i.el === e.target); it.on = e.isIntersecting; if (it.on) { fit(it); draw(it, performance.now() / 1000); } }));
+  items.forEach(it => io.observe(it.el));
+  addEventListener('resize', () => items.forEach(it => { if (it.on) fit(it); }));
+  if (still) return;
+  const loop = now => { const t = now / 1000; items.forEach(it => it.on && draw(it, t)); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
