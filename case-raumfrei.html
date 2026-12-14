@@ -203,12 +203,29 @@
     .lp { height: 70vh; }
     .pgrid { grid-template-columns: 1fr 1fr; }
   }
+  /* 14.12: екрани в корпусі телефону (CSS, без Фігми) */
+  .phone { position: relative; padding: 0; border-radius: 10.6% / 4.9%; background: none;
+    box-shadow: 0 0 0 1px rgba(120,80,50,.16), 0 18px 50px rgba(80,30,10,.2); }   /* 14.12: без рамки — лише заокруглення, лінія 1 px і тінь */
+  .phone > img, .phone > .splash { display: block; width: 100%; border-radius: 10.6% / 4.9%; overflow: hidden; box-shadow: none !important; }
+  .stage.phones .phone { width: 27%; }
+  .stage.phones .phone > img { width: 100%; border-radius: 10.6% / 4.9%; }
+  .pgrid .phone > img { border-radius: 10.6% / 4.9%; }
+  /* живий splash: як у прототипі Фігми (Smart Animate): крем + лого → фото → крем → Welcome */
+  .splash { position: relative; aspect-ratio: 390 / 844; background: #F5F4EE url(case-raumfrei/splash-photo.jpg) center / cover; }
+  .splash i, .splash b, .splash img { position: absolute; display: block; }
+  .splash .cream { inset: 0; background: #F5F4EE; animation: sp-cream 9s ease-in-out infinite; }
+  .splash .logo { left: 22.3%; top: 39.8%; width: 55.4%; animation: sp-logo 9s ease-in-out infinite; }
+  .splash .welcome { inset: 0; width: 100%; height: 100%; animation: sp-welcome 9s ease-in-out infinite; }
+  @keyframes sp-cream { 0%, 6.7% { opacity: 1 } 31%, 44% { opacity: 0 } 58%, 100% { opacity: 1 } }
+  @keyframes sp-logo { 0%, 44% { opacity: 1 } 58%, 92% { opacity: 0 } 93%, 100% { opacity: 1 } }
+  @keyframes sp-welcome { 0%, 59% { opacity: 0 } 68%, 93% { opacity: 1 } 100% { opacity: 0 } }
+  @media (prefers-reduced-motion: reduce) { .splash .cream, .splash .logo, .splash .welcome { animation: none; } .splash .cream, .splash .welcome { opacity: 0; } }
+  @media (max-width: 900px) { .stage.phones .phone { width: 44%; } }
 </style>
 </head>
 <body>
 <canvas id="bgpx" aria-hidden="true"></canvas>
 <div id="secnav"><button id="nvup" type="button" aria-label="Previous section, hold for top"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/></svg><span class="ar">↑</span><span class="tip"><span data-tip="up1"></span><span data-tip="up2"></span></span></button><button id="nvdn" type="button" aria-label="Next section, hold for end"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/></svg><span class="ar">↓</span><span class="tip"><span data-tip="dn1"></span><span data-tip="dn2"></span></span></button></div>
-<button id="draft">Чернетка: позначки видно</button>
 <div class="wrap">
 
   <div class="top">
@@ -229,10 +246,10 @@
       <p class="lead" data-l="de">Eine App für die Wohnungssuche in Deutschland – gedacht für Menschen, die gerade hergezogen sind. Jede Kostenposition wird erklärt, jeder deutsche Begriff bekommt einen Hinweis, und ein Konto braucht man erst bei der Bewerbung.</p>
       <dl class="meta">
         <dt><span data-l="en">Role</span><span data-l="de">Rolle</span></dt>
-        <dd><span class="todo"><span data-l="en">solo: UX, UI, landing page</span><span data-l="de">solo: UX, UI, Landingpage</span></span></dd>
-        <dt><span data-l="en">Year</span><span data-l="de">Jahr</span></dt><dd><span class="todo">2026</span></dd>
+        <dd><span data-l="en">solo: UX, UI, landing page</span><span data-l="de">solo: UX, UI, Landingpage</span></dd>
+        <dt><span data-l="en">Duration</span><span data-l="de">Dauer</span></dt><dd><span data-l="en">6 months</span><span data-l="de">6 Monate</span></dd>
         <dt><span data-l="en">Type</span><span data-l="de">Art</span></dt>
-        <dd><span data-l="en">study concept</span><span data-l="de">Studienkonzept</span><span class="todo">, DTA?</span></dd>
+        <dd><span data-l="en">product concept</span><span data-l="de">Produktkonzept</span></dd>
         <dt><span data-l="en">Scope</span><span data-l="de">Umfang</span></dt>
         <dd><span data-l="en">mobile app (14 screens, EN/DE) + landing page</span><span data-l="de">mobile App (14 Screens, EN/DE) + Landingpage</span></dd>
         <dt>Tools</dt><dd>Figma</dd>
@@ -318,29 +335,15 @@
     <div class="body" style="max-width:none">
       <h2 data-l="en">From the first screen to the chat</h2>
       <h2 data-l="de">Vom ersten Screen bis zum Chat</h2>
-      <p style="max-width:760px" data-l="en">Splash, results, application sent, chat with the landlord, saved homes and saved searches with alerts.</p>
-      <p style="max-width:760px" data-l="de">Splash, Ergebnisse, Bewerbung gesendet, Chat mit dem Vermieter, gemerkte Wohnungen und gespeicherte Suchen mit Benachrichtigungen.</p>
+      <p style="max-width:760px" data-l="en">The splash is animated (Smart Animate in Figma): the logo opens into a warm interior and leads into Welcome. Then: application sent, chat with the landlord, saved homes and saved searches with alerts.</p>
+      <p style="max-width:760px" data-l="de">Der Splash ist animiert (Smart Animate in Figma): Das Logo öffnet sich in ein warmes Interieur und führt zum Welcome-Screen. Dann: Bewerbung gesendet, Chat mit dem Vermieter, gemerkte Wohnungen und gespeicherte Suchen mit Benachrichtigungen.</p>
       <div class="pgrid">
-        <img class="shot" data-src="case-raumfrei/a00-splash.jpg" alt="Splash">
+        <div class="phone"><div class="splash" role="img" aria-label="Splash animation"><i class="cream"></i><img class="logo" src="case-raumfrei/splash-logo.png" alt=""><img class="welcome" src="case-raumfrei/a01-welcome.jpg" alt=""></div></div>
         <img class="shot" data-src="case-raumfrei/a08-sent.jpg" alt="Application sent">
         <img class="shot" data-src="case-raumfrei/a09-chat.jpg" alt="Chat with landlord">
         <img class="shot" data-src="case-raumfrei/a10-saved.jpg" alt="Saved homes">
         <img class="shot" data-src="case-raumfrei/a11-searches.jpg" alt="Saved searches">
       </div>
-    </div>
-  </section>
-
-  <section class="sec">
-    <div class="label"><b>05</b><span data-l="en">Outcome</span><span data-l="de">Fazit</span></div>
-    <div class="body">
-      <h2 data-l="en">What I'd change today</h2>
-      <h2 data-l="de">Was ich heute ändern würde</h2>
-      <p data-l="en"><b>The hero says too much at once.</b> The italic headline, the caps, the button and the claim compete. I'd keep one voice and let the photo breathe.</p>
-      <p data-l="de"><b>Der Hero sagt zu viel auf einmal.</b> Kursive Headline, Versalien, Button und Claim konkurrieren. Ich würde eine Stimme behalten und dem Foto Luft lassen.</p>
-      <p data-l="en"><b>Small grey text on beige is hard to read.</b> It needs more contrast.</p>
-      <p data-l="de"><b>Kleiner grauer Text auf Beige ist schwer lesbar.</b> Er braucht mehr Kontrast.</p>
-      <p data-l="en"><b>The app lost the landing page's character.</b> Next step: bring the warm photo and the italic serif into the Welcome screen and the listing details.</p>
-      <p data-l="de"><b>Die App hat den Charakter der Landingpage verloren.</b> Nächster Schritt: das warme Foto und die kursive Serifenschrift in den Welcome-Screen und die Inseratsdetails bringen.</p>
     </div>
   </section>
 
@@ -361,7 +364,8 @@
 })();
 
 // ── знімки Raumfrei (експорт із Фігми 14.12, JPG)
-document.querySelectorAll('img[data-src]').forEach(img => {
+// 14.12: усі екрани застосунку — у корпусі телефону
+document.querySelectorAll('.stage.phones > img.shot, .pgrid > img.shot').forEach(img => { const p = document.createElement('div'); p.className = 'phone'; img.replaceWith(p); p.appendChild(img); });document.querySelectorAll('img[data-src]').forEach(img => {
   img.onerror = () => {
     const ph = document.createElement('div'); ph.className = 'ph';
     ph.textContent = img.alt + ' — ' + img.dataset.src;
@@ -420,11 +424,7 @@ document.querySelectorAll('.zoom[data-crop]').forEach(z => {
     if ('kKлЛ'.includes(e.key)) go(-1);
   });
   addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
-})();document.getElementById('draft').onclick = e => {
-  const c = document.body.classList.toggle('clean');
-  e.target.textContent = c ? 'Чернетка: позначки сховано' : 'Чернетка: позначки видно';
-};
-
+})();
 // ── тло: те саме піксельне поле, що на головній (плями на орбітах + «дихання», 4 розміри квадратиків,
 //    рідкі помаранчеві зорі), але без курсора (14.12, Галя)
 (() => {

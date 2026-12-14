@@ -229,7 +229,6 @@
 <body>
 <canvas id="bgpx" aria-hidden="true"></canvas>
 <div id="secnav"><button id="nvup" type="button" aria-label="Previous section, hold for top"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/></svg><span class="ar">↑</span><span class="tip"><span data-tip="up1"></span><span data-tip="up2"></span></span></button><button id="nvdn" type="button" aria-label="Next section, hold for end"><svg class="ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23"/></svg><span class="ar">↓</span><span class="tip"><span data-tip="dn1"></span><span data-tip="dn2"></span></span></button></div>
-<button id="draft">Чернетка: позначки видно</button>
 <div class="wrap">
 
   <div class="top">
@@ -255,7 +254,7 @@
         <dd><span data-l="en">logo, UI redesign, type system</span><span data-l="de">Logo, UI-Redesign, Typografie-System</span></dd>
         <dt><span data-l="en">Type</span><span data-l="de">Art</span></dt>
         <dd><span data-l="en">real project, in-house</span><span data-l="de">echtes Projekt, inhouse</span></dd>
-        <dt><span data-l="en">Year</span><span data-l="de">Jahr</span></dt><dd><span class="todo">2026</span></dd>
+        <dt>Status</dt><dd><a href="https://vivere-pflege.de" target="_blank" rel="noopener">live · vivere-pflege.de</a></dd>
         <dt>Tools</dt><dd>Figma</dd>
       </dl>
     </div>
@@ -278,9 +277,8 @@
     <div class="body" style="max-width:none">
       <h2 data-l="en">The logo: before → now</h2>
       <h2 data-l="de">Das Logo: vorher → jetzt</h2>
-      <p style="max-width:760px" data-l="en">I also redrew the logo. The heart and the figure stayed — the sign people already know — but became simpler and solid. The wordmark is now set in the site's brand blue, so logo and website speak one language.</p>
-      <p style="max-width:760px" data-l="de">Auch das Logo habe ich neu gezeichnet. Herz und Figur sind geblieben – das Zeichen, das man kennt –, aber schlichter und flächig. Die Wortmarke steht jetzt im Markenblau der Website, sodass Logo und Seite eine Sprache sprechen.</p>
-      <p style="max-width:760px"><span class="todo"><span data-l="en">[Halyna: why — in your own words, one sentence]</span><span data-l="de">[Galja: warum – eigener Satz]</span></span></p>
+      <p style="max-width:760px" data-l="en">The old logo was broken into pieces, too harsh in colour — too many colours for one sign — and didn't leave a good impression. I didn't want to change its message: many clients say Vivere stands out for being so humane. So the heart and the figure stayed, but now as one simple shape: the figure opens its arms to the world and, seen from the other side, embraces the heart. Warmth and humanity — that's what I wanted to keep.</p>
+      <p style="max-width:760px" data-l="de">Das alte Logo war in Einzelteile zerfallen, farblich zu hart – zu viele Farben für ein Zeichen – und hinterließ keinen guten Eindruck. Die Botschaft wollte ich nicht ändern: Viele Kundinnen und Kunden sagen, Vivere zeichne sich durch seine Menschlichkeit aus. Herz und Figur sind also geblieben, jetzt aber als eine schlichte Form: Die Figur öffnet die Arme zur Welt und umarmt – von der anderen Seite gesehen – das Herz. Herzlichkeit und Menschlichkeit wollte ich bewahren.</p>
       <div class="logos">
         <figure><figcaption><span data-l="en">before</span><span data-l="de">vorher</span></figcaption><div class="lg"><img data-src="case-vivere/logo-old.jpg" alt="Vivere logo before"></div></figure>
         <figure class="after"><figcaption><span data-l="en">now — my redesign</span><span data-l="de">jetzt – mein Redesign</span></figcaption><div class="lg"><img data-src="case-vivere/logo-new.jpg" alt="Vivere logo now"></div></figure>
@@ -352,7 +350,7 @@
       <h2 data-l="de">Ergebnis</h2>
       <p data-l="en">The same content and structure, but one visual language: the developer now builds from a Figma file and a type document instead of guessing.</p>
       <p data-l="de">Gleicher Inhalt, gleiche Struktur, aber eine visuelle Sprache: Der Entwickler baut jetzt nach einer Figma-Datei und einem Typografie-Dokument, statt zu raten.</p>
-      <p><span class="todo"><span data-l="en">[status: is the new version live / in development?]</span><span data-l="de">[Status: live / in Entwicklung?]</span></span></p>
+      <p data-l="en">The new version is live: <a href="https://vivere-pflege.de" target="_blank" rel="noopener">vivere-pflege.de</a></p><p data-l="de">Die neue Version ist live: <a href="https://vivere-pflege.de" target="_blank" rel="noopener">vivere-pflege.de</a></p>
     </div>
   </section>
 
@@ -432,11 +430,7 @@ document.querySelectorAll('.zoom[data-crop]').forEach(z => {
     if ('kKлЛ'.includes(e.key)) go(-1);
   });
   addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
-})();document.getElementById('draft').onclick = e => {
-  const c = document.body.classList.toggle('clean');
-  e.target.textContent = c ? 'Чернетка: позначки сховано' : 'Чернетка: позначки видно';
-};
-
+})();
 // 14.12: «до» і «після» гортаються разом (пропорційно висоті)
 (() => {
   const ls = [...document.querySelectorAll('.sync .lp')]; let lock = false;
