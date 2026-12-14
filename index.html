@@ -1375,9 +1375,13 @@ layout(); requestAnimationFrame(frame);
   const skipEl = document.getElementById('skip');
   const nameAt = () => INTRO + timeline().birdEnd + HERO_AT;
   function skip() { if (simT < nameAt() - 0.3) { simT = nameAt() - 0.3; try { sessionStorage.setItem('jd-intro', '1'); } catch (e) {} } }
-  addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('button, a, #cpanel, #ui')) return; skip(); });
-  addEventListener('keydown', e => { if ('rRкКpPзЗfFаА'.includes(e.key) || e.key === 'Escape' || e.key === 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return; skip(); });
-  skipEl.onclick = () => { skip(); skipEl.blur(); };
+  // 14.12: випадковий клік не має з'їдати інтро — ментор у Safari не побачив птаха (перший клік, щоб «увійти» у вікно, одразу пропускав).
+  //   Тепер: перші 2,5 с інтро пропуск не діє; клік, яким вікно лише отримує фокус, теж ігнорую.
+  let focusAt = -1e9; addEventListener('focus', () => { focusAt = performance.now(); });
+  const canSkip = () => simT > 2.5 && document.hasFocus() && performance.now() - focusAt > 400;
+  addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('button, a, #cpanel, #ui')) return; if (canSkip()) skip(); });
+  addEventListener('keydown', e => { if ('rRкКpPзЗfFаА'.includes(e.key) || e.key === 'Escape' || e.key === 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return; if (canSkip()) skip(); });
+  skipEl.onclick = () => { skip(); skipEl.blur(); };   // напис «skip intro» — завжди спрацьовує
   const topEl = document.getElementById('top'), playEl = document.getElementById('play');
   try { seen = sessionStorage.getItem('jd-intro') === '1' && !new URLSearchParams(location.search).has('intro'); } catch (e) {}
   window.jdSeen = seen;
@@ -1391,7 +1395,7 @@ layout(); requestAnimationFrame(frame);
     if (simT > cAt) { try { sessionStorage.setItem('jd-intro', '1'); } catch (e) {} }
     items.forEach((el, i) => {
       const k = sm((simT - cAt - i * STEP) / 0.9);
-      el.style.opacity = k;
+      el.style.opacity = k; el.style.pointerEvents = k > .5 ? '' : 'none';   // 14.12: невидимі картки під час інтро не клікаються
       el.style.transform = `translateY(${(1 - k) * 14}px)`;
     });
     if (simT > cAt - 0.5) drawCover(simT);
