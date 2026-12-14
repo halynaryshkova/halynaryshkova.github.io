@@ -29,7 +29,11 @@
 
   /* мови: кожен текст є двічі (data-l="en" / data-l="de"), показуємо одну */
   html[lang="en"] [data-l="de"], html[lang="de"] [data-l="en"] { display: none !important; }
-  .langs { display: flex; gap: 18px; }
+  .langs { display: flex; gap: 6px; }   /* 14.12: щільніше, з тонкою рискою між мовами */
+  .langs button:first-child::after { content: ''; width: 1px; height: 11px; margin-left: -1px; transform: translateY(-1.5px); background: #8FA3C0; opacity: .6; }   /* 14.12: лінія, по 6 px з боків */   /* 14.12: той самий тон, що й «/» у «01 / 03» */   /* −1: компенсує gap 7 усередині кнопки → по 6 px з боків; −1,5 px — по центру літер */   /* 14.12: вертикальна риска, щільно */
+  .langs button:last-child::before { left: auto; right: -7px; }   /* активний піксель — завжди із зовнішнього боку */
+  .langs button { position: relative; }
+  .langs button::before { position: absolute; left: -7px; top: 50%; margin-top: -3px; }
   .langs button { font: inherit; letter-spacing: inherit; background: none; border: 0; cursor: pointer; gap: 7px !important; }
   .langs button::before { content: ''; width: 3px; height: 3px; background: var(--brand); opacity: 0; transform: scale(0); transition: opacity .3s, transform .3s; }
   html[lang="en"] .langs [data-set="en"], html[lang="de"] .langs [data-set="de"] { color: var(--ink); opacity: 1; cursor: default; }
@@ -168,7 +172,7 @@
     /* верхній рядок: без «01 / 03», щільніше */
     .top .pg { display: none; }
     .top .right { gap: 20px; }
-    .langs { gap: 12px; }
+    .langs { gap: 6px; }
   }
 </style>
 </head>
@@ -323,7 +327,7 @@
     </div>
   </section>
 
-  <div class="next"><span class="label"><span data-l="en">Next project</span><span data-l="de">Nächstes Projekt</span></span><a href="./">Raumfrei →</a></div>
+  <div class="next"><span class="label"><span data-l="en">Next project</span><span data-l="de">Nächstes Projekt</span></span><a href="case-raumfrei.html">Raumfrei →</a></div>
 </div>
 
 <script>

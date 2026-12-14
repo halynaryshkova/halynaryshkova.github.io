@@ -29,7 +29,7 @@
   /* site v2: екран з іменем і кейсами (затравка) — макет 1920×1080, масштабується як вступ */
   #hero { position: fixed; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; pointer-events: none; }
   #hero .name { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: visible; }
-  #hero .role { position: absolute; left: 72px; top: 520px; font: 400 17px/26px 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #8FA3C0; letter-spacing: .02em; }
+  #hero .role { position: absolute; left: 72px; top: 518px; font: 400 22px/30px 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #8FA3C0; letter-spacing: .02em; }   /* 14.12: ім'я помаранчеве (ланцюжок JACKDAW → логотип → ім'я), роль сіро-блакитна, більша */
   #hero .case { position: absolute; top: 620px; width: 552px; }
   #hero .cover { position: relative; width: 552px; height: 345px; overflow: hidden; border-radius: 2px; background: #0A0F1C; }
   #hero .cover canvas { width: 100%; height: 100%; display: block; }
@@ -42,6 +42,7 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1.1s; animation-timing-function: cubic-bezier(.4,0,.2,1); }
   #hero .fade { opacity: 0; }
   /* 13.12: картка Immotion веде на кейс; мови EN/DE */
+  #hero .case .cover img, body.mob .mcase .cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }   /* 14.12: обкладинка Raumfrei — hero лендингу */
   #hero a.case { color: inherit; text-decoration: none; cursor: pointer; pointer-events: auto; }
   #hero a.case .cover { transition: transform .4s ease; }
   #hero a.case:hover .cover { transform: translateY(-4px); }
@@ -57,7 +58,13 @@
   #top button span { background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
   #top button:hover span, #top button:focus-visible span { background-size: 100% 1px; color: #E8ECF4; }
   /* мови: активна — світла, з помаранчевим пікселем ліворуч */
-  #langs { display: flex; gap: 18px; }
+  #langs { display: flex; gap: 6px; }
+  /* 14.12: «full screen» (11 знаків) і «Vollbild» (8) — однакова ширина, щоб меню не стрибало при зміні мови */
+  #fs span { display: inline-block; min-width: calc(11ch + 11 * .04em); text-align: left; }   /* 14.12: щільніше, з тонкою рискою між мовами */
+  #langs button:first-child::after { content: ''; width: 1px; height: 11px; margin-left: -1px; transform: translateY(-1.5px); background: #8FA3C0; opacity: .6; }   /* 14.12: лінія, по 6 px з боків */   /* 14.12: той самий тон, що й «/» у «01 / 03» */   /* −1: компенсує gap 7 усередині кнопки → по 6 px з боків; −1,5 px — по центру літер */   /* 14.12: вертикальна риска, щільно */
+  #langs button:last-child::before { left: auto; right: -7px; }   /* активний піксель — завжди із зовнішнього боку */
+  #langs button { position: relative; }
+  #langs button::before { position: absolute; left: -7px; top: 50%; margin-top: -3px; }   /* піксель не займає місця — відстані між EN / DE рівні */
   #langs button { gap: 7px; }
   #langs button::before { content: ''; width: 3px; height: 3px; background: #FF5224; opacity: 0; transform: scale(0); transition: opacity .3s, transform .3s; }
   #langs button.on { color: #E8ECF4; cursor: default; }
@@ -104,7 +111,7 @@
   #mcards { display: none; }
   body.mob #mcards { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 2; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 20px 40px; }
   body.mob #hero .case, body.mob #hero .role, body.mob #fs, body.mob #play { display: none !important; }
-  body.mob .mrole { font: 400 13px/20px 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #8FA3C0; letter-spacing: .02em; margin: 0 0 28px; }
+  body.mob .mrole { font: 400 15px/22px 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #8FA3C0; letter-spacing: .02em; margin: 0 0 28px; }
   body.mob .mcase { display: block; margin-bottom: 32px; text-decoration: none; color: inherit; }
   body.mob .mcase .cover { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 2px; background: #0A0F1C; }
   body.mob .mcase .cover canvas { width: 100%; height: 100%; display: block; }
@@ -129,15 +136,15 @@
   <svg class="name fade" viewBox="0 0 1920 1080"><g id="nameG" fill="#FF5224"></g></svg>
   <div class="role fade" data-t="role">UX/UI Designer</div>
   <a class="case fade" href="case-immotion.html" style="left:72px"><div class="cover"><canvas id="cov1"></canvas></div><div class="cap">01 — <b>Immotion</b> · <span data-t="c1">UX/UI · moderation platform</span></div></a>
-  <div class="case fade" style="left:648px"><div class="cover empty"><span data-t="soon">cover — coming soon</span></div><div class="cap">02 — <b>Raumfrei</b> · <span data-t="c2">UX/UI · landing page &amp; app</span></div></div>
-  <div class="case fade" style="left:1224px"><div class="cover empty"><span data-t="soon">cover — coming soon</span></div><div class="cap">03 — <b>Vivere</b> · <span data-t="c3">branding · logo &amp; system</span></div></div>
+  <a class="case fade" href="case-raumfrei.html" style="left:648px"><div class="cover"><img src="case-raumfrei/cover-card.jpg" alt=""></div><div class="cap">02 — <b>Raumfrei</b> · <span data-t="c2">UX/UI · landing page &amp; app</span></div></a>
+  <a class="case fade" href="case-vivere.html" style="left:1224px"><div class="cover"><img src="case-vivere/cover-card.jpg" alt=""></div><div class="cap">03 — <b>Vivere</b> · <span data-t="c3">logo &amp; website redesign</span></div></a>
 </div>
 <script>
 // 13.12: мови EN/DE, як у кейсі: ?lang → localStorage jd-lang → мова браузера (de) → en
 (() => {
   const T = {
-    en: { role: 'UX/UI Designer', c1: 'UX/UI · moderation platform', c2: 'UX/UI · landing page & app', c3: 'branding · logo & system', soon: 'cover — coming soon', fs: 'full screen', fx: 'exit full screen', skip: 'skip intro' },
-    de: { role: 'UX/UI Designerin', c1: 'UX/UI · Moderationsplattform', c2: 'UX/UI · Landingpage & App', c3: 'Branding · Logo & System', soon: 'Cover folgt', fs: 'Vollbild', fx: 'Vollbild beenden', skip: 'Intro überspringen' },
+    en: { role: 'UX/UI Designer', c1: 'UX/UI · moderation platform', c2: 'UX/UI · landing page & app', c3: 'logo & website redesign', soon: 'cover — coming soon', fs: 'full screen', fx: 'exit full screen', skip: 'skip intro' },
+    de: { role: 'UX/UI Designerin', c1: 'UX/UI · Moderationsplattform', c2: 'UX/UI · Landingpage & App', c3: 'Logo- & Website-Redesign', soon: 'Cover folgt', fs: 'Vollbild', fx: 'Vollbild beenden', skip: 'Intro überspringen' },
   };
   const q = new URLSearchParams(location.search).get('lang');
   let saved = null; try { saved = localStorage.getItem('jd-lang'); } catch (e) {}
@@ -897,7 +904,7 @@ function stepSand(dt) {
 
 // ───────── Керування ─────────
 let canFollow = false, simT = 0, speed = 1, sparkP = 0.14, act = 0.4, last = performance.now();
-function replay() { simT = 0; if (disp) { disp.fill(0); giant.fill(0); fogV.fill(0); } flies = []; }
+function replay() { simT = 0; window.jdSeen = false; if (disp) { disp.fill(0); giant.fill(0); fogV.fill(0); } flies = []; }
 document.getElementById('replay').onclick = replay;
 addEventListener('keydown', e => { if ('rRкК'.includes(e.key)) replay(); });
 document.getElementById('speed').onclick = e => {
@@ -927,8 +934,9 @@ function frame(now) {
   simT += dt * speed;
   const tl = timeline();
   const bt = simT - INTRO;   // час птаха: від’ємний, поки йде вступ
-  const birdA = smooth(bt / T.birdIn);
-  const birdT = Math.min(bt - tl.birdStart, T.birdDur * 2 + 4);    // < 0 — ще не горить
+  // 14.12: повернення з кейсу — птаха не показуємо зовсім (ні догоряння, ні тліючих решток)
+  const birdA = window.jdSeen ? 0 : smooth(bt / T.birdIn);
+  const birdT = window.jdSeen ? T.birdDur * 2 + 4 : Math.min(bt - tl.birdStart, T.birdDur * 2 + 4);    // < 0 — ще не горить
   const textP = Math.max(0, Math.min(1.4, (bt - tl.textOutStart) / (tl.textOutEnd - tl.textOutStart)));
   canFollow = bt > tl.birdEnd;
 
@@ -1242,7 +1250,7 @@ layout(); requestAnimationFrame(frame);
   tEl.setAttribute('style', `font: ${NAME_FONT}`); g.appendChild(tEl);   // без трекінгу — інакше чітке ім'я вужче за піксельне (стрибок)
   let b = g.getBBox(), NAME_X = 72, ROLE_X = 72;
   // 13.12: оптичне вирівнювання — лівий край літер (а не поле гліфа) рівно на 72, як край картки й логотипа
-  const ROLE_FONT = "400 17px 'Cascadia Mono', ui-monospace, Consolas, monospace";
+  const ROLE_FONT = "400 22px 'Cascadia Mono', ui-monospace, Consolas, monospace";
   function alignLeft() {
     const m = document.createElement('canvas').getContext('2d');
     m.font = NAME_FONT; NAME_X = 72 + m.measureText(NAME_TXT).actualBoundingBoxLeft; tEl.setAttribute('x', NAME_X);
@@ -1309,7 +1317,7 @@ layout(); requestAnimationFrame(frame);
     const bA = a - HALO * 0.5, sharp = sm((bA - BUILD) / 0.35);
     if (bA > 0 && sharp < 1) for (const c of cells) {
       const k = sm((bA - c.d) / 0.25); if (k <= 0) continue;
-      const tgt = c.role ? '#8FA3C0' : '#FF5224';
+      const tgt = c.role ? '#8FA3C0' : '#FF5224';   // 14.12: кольори помінялись (у sampleName — лише для розпізнавання)
       sq(c.x, c.y, NC * (0.4 + 0.6 * k) * Math.sqrt(c.cov), k < 0.6 ? mixc(HALO_COLS[3], tgt, k / 0.6) : tgt, k * (1 - sharp));
     }
     return sharp;
@@ -1372,6 +1380,7 @@ layout(); requestAnimationFrame(frame);
   skipEl.onclick = () => { skip(); skipEl.blur(); };
   const topEl = document.getElementById('top'), playEl = document.getElementById('play');
   try { seen = sessionStorage.getItem('jd-intro') === '1' && !new URLSearchParams(location.search).has('intro'); } catch (e) {}
+  window.jdSeen = seen;
   function tick() {
     const at = INTRO + timeline().birdEnd + HERO_AT;      // коли проступає ім'я
     skipEl.classList.toggle('on', simT > 0.8 && simT < at - 0.4);
