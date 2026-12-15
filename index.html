@@ -1326,7 +1326,7 @@ layout(); requestAnimationFrame(frame);
   function drawName(a) {   // a — с від початку появи імені
     hx.setTransform(1, 0, 0, 1, 0, 0); hx.clearRect(0, 0, hn.width, hn.height);
     if (a < 0) return 0;
-    const up = sm(a / HALO), down = 1 - sm((a - HALO - BUILD) / 1.3);   // 14.12: пляма під іменем згасає швидше (було 2,5 с)
+    const up = sm(a / HALO), down = 1 - sm((a - HALO - BUILD) / 0.6);   // 15.12: пляма під іменем згасає ще швидше: 0,6 с (14.12 було 1,3 с, спершу 2,5 с)
     if (down > 0) for (const q of halo) {
       const k = sm((a - q.d) / 0.35) * up * down; if (k <= 0) continue;
       const lvl = Math.min(3, Math.floor(q.v * k * 3.6 + q.r * 0.8)); if (lvl <= 0) continue;
@@ -1479,6 +1479,8 @@ layout(); requestAnimationFrame(frame);
   @keyframes ml-br { 50% { opacity: .25; } }
   /* 15.12: панель контактів відкрита — конвертик завмирає червоним */
   html.ct-on .ic-ml b:not(.o) { animation: none; opacity: 1; background: #FF5224; }
+  /* 15.12: і при наведенні / натисканні — одразу суцільний червоний, без мерехтіння */
+  [data-contact]:hover .ic-ml b:not(.o), [data-contact]:active .ic-ml b:not(.o), [data-contact]:focus-visible .ic-ml b:not(.o) { animation: none; opacity: 1; background: #FF5224; }
   @media (prefers-reduced-motion: reduce) { .ic-ml b { animation: none !important; } }
   /* 15.12 (ментори): без помаранчевого підкреслення — лише колір */
   .top .ct span, #cpanel .big { background-image: none !important; }

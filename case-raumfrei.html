@@ -559,6 +559,8 @@ void main(){
   @keyframes ml-br { 50% { opacity: .25; } }
   /* 15.12: панель контактів відкрита — конвертик завмирає червоним */
   html.ct-on .ic-ml b:not(.o) { animation: none; opacity: 1; background: #FF5224; }
+  /* 15.12: і при наведенні / натисканні — одразу суцільний червоний, без мерехтіння */
+  [data-contact]:hover .ic-ml b:not(.o), [data-contact]:active .ic-ml b:not(.o), [data-contact]:focus-visible .ic-ml b:not(.o) { animation: none; opacity: 1; background: #FF5224; }
   @media (prefers-reduced-motion: reduce) { .ic-ml b { animation: none !important; } }
   /* 15.12 (ментори): без помаранчевого підкреслення — лише колір */
   .top .ct span, #cpanel .big { background-image: none !important; }
