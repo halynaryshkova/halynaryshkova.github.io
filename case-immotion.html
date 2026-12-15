@@ -285,7 +285,7 @@
         <h3 data-l="de">Die KI bereitet vor, der Mensch entscheidet</h3>
         <p data-l="en">The AI scores the risk and shows which signals it is made of. The moderator can mark a signal as not relevant: the score is recalculated and the AI learns from it. The hint helps, but the decision and the correction stay with a human.</p>
         <p data-l="de">Die KI bewertet das Risiko und zeigt, aus welchen Signalen es besteht. Ein Signal lässt sich als nicht relevant markieren: Der Wert wird neu berechnet, und die KI lernt daraus. Der Hinweis hilft, aber Entscheidung und Korrektur bleiben beim Menschen.</p></div></div>
-      <div class="stage"><img class="shot" data-src="case-immotion/06-ai.png" alt="Risk signals with weights, one marked as not relevant"><div class="zoom l" data-img="case-immotion/06-ai.png" data-crop="1030,112,380,160"></div></div>
+      <div class="stage"><img class="shot" data-src="case-immotion/06-ai.png" alt="Risk signals with weights, one marked as not relevant"><div class="zoom l" data-img="case-immotion/06-ai.png" data-crop="1030,112,380,136"></div></div>
     </div>
 
     <div class="moment">
@@ -792,7 +792,6 @@ void main(){
   #lbx .in { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 56px 24px; box-sizing: border-box; }
   #lbx img { display: block; max-width: min(96vw, 1800px); max-height: calc(100vh - 112px); width: auto; height: auto; border-radius: 6px; box-shadow: 0 30px 90px rgba(0,0,0,.5); background: #fff; }
   #lbx.tall img { max-height: none; width: min(92vw, 960px); }
-  #lbx.big img { max-height: none; max-width: none; }
   #lbx .x, #lbx .nv { position: fixed; z-index: 2; border: 1px solid rgba(143,163,192,.35); background: rgba(7,11,20,.7); color: #D6DEEC; width: 44px; height: 44px; border-radius: 50%; font: 400 18px/1 'Cascadia Mono', ui-monospace, monospace; cursor: pointer; }
   #lbx .x { top: 16px; right: 16px; }
   #lbx .nv { top: 50%; margin-top: -22px; } #lbx .pv { left: 16px; } #lbx .nx { right: 16px; }
@@ -808,20 +807,28 @@ void main(){
   let list = [], cur = -1, lastFocus = null;
   const srcOf = el => el.currentSrc || el.getAttribute('src') || el.dataset.src;
   const collect = () => { list = [...document.querySelectorAll(SEL)].filter(el => !el.closest('#lbx') && srcOf(el)); list.forEach(el => el.classList.add('lbx-on')); };
-  const show = i => { if (!list.length) return; cur = (i + list.length) % list.length; const el = list[cur];
-    const elW = el.getBoundingClientRect().width;
-    im.onload = () => { const nw = im.naturalWidth, nh = im.naturalHeight, tall = nh / nw > 1.9 && nw > 700;
-      box.classList.toggle('tall', tall);
-      // 15.12 ніч (Галя): «+» має збільшувати. Якщо по висоті екрана картинка вийшла б не більшою, ніж на сторінці, — на всю ширину, з прокруткою
-      const fitW = Math.min(innerWidth * .96, 1800, (innerHeight - 112) * nw / nh);
-      if (!tall && fitW < elW * 1.15) { box.classList.add('big'); im.style.width = Math.round(Math.min(innerWidth * .96, Math.max(nw, elW * 1.25))) + 'px'; } };
-    box.classList.remove('tall', 'big'); im.style.width = ''; im.src = srcOf(el); im.alt = el.alt || ''; box.scrollTop = 0; };
-  const open = el => { collect(); lastFocus = document.activeElement; show(list.indexOf(el)); box.classList.add('open'); document.documentElement.style.overflow = 'hidden'; box.querySelector('.x').focus({ preventScroll: true }); };
+  // 16.12 (Галя): гортання стрілками — плавне перетікання на місці, без руху вбік (зсув давав «подвійну картинку»): нова картинка (вже завантажена) проявляється,
+  // а знімок старої (копія поверх) одночасно тане
+  let tok = 0;
+  const show = (i, dir) => { if (!list.length) return; cur = (i + list.length) % list.length; const el = list[cur], src = srcOf(el), seq = ++tok;
+    const put = () => { im.onload = () => box.classList.toggle('tall', im.naturalHeight / im.naturalWidth > 1.9 && im.naturalWidth > 700);
+      box.classList.remove('tall'); im.src = src; im.alt = el.alt || ''; box.scrollTop = 0; };
+    box.querySelectorAll('.lbx-ghost').forEach(g => g.remove());
+    if (!dir || !box.classList.contains('open') || matchMedia('(prefers-reduced-motion: reduce)').matches) { im.style.transition = im.style.opacity = im.style.transform = ''; return put(); }
+    const pre = new Image(); pre.src = src;
+    const go = () => { if (seq !== tok) return;
+      const r = im.getBoundingClientRect(), gh = im.cloneNode(); gh.className = 'lbx-ghost';
+      gh.style.cssText = 'position:fixed;margin:0;max-width:none;max-height:none;z-index:1;pointer-events:none;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;transition:opacity .6s ease-in-out';
+      box.appendChild(gh); put();
+      im.style.transition = 'none'; im.style.opacity = '0'; im.style.transform = ''; im.getBoundingClientRect();
+      im.style.transition = 'opacity .6s ease-in-out'; im.style.opacity = ''; im.style.transform = '';
+      gh.style.opacity = '0'; setTimeout(() => gh.remove(), 700); };
+    if (pre.decode) pre.decode().then(go, go); else if (pre.complete) go(); else pre.onload = pre.onerror = go; };  const open = el => { collect(); lastFocus = document.activeElement; show(list.indexOf(el)); box.classList.add('open'); document.documentElement.style.overflow = 'hidden'; box.querySelector('.x').focus({ preventScroll: true }); };
   const close = () => { box.classList.remove('open'); document.documentElement.style.overflow = ''; im.removeAttribute('src'); if (lastFocus) lastFocus.focus({ preventScroll: true }); };
   document.addEventListener('click', e => { const el = e.target.closest(SEL); if (el && !el.closest('#lbx')) { e.preventDefault(); open(el); } });
-  box.addEventListener('click', e => { if (e.target.closest('.pv')) return show(cur - 1); if (e.target.closest('.nx')) return show(cur + 1); close(); });
+  box.addEventListener('click', e => { if (e.target.closest('.pv')) return show(cur - 1, -1); if (e.target.closest('.nx')) return show(cur + 1, 1); close(); });
   addEventListener('keydown', e => { if (!box.classList.contains('open')) return;
-    if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key === 'ArrowRight') show(cur + 1); else return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(cur - 1, -1); else if (e.key === 'ArrowRight') show(cur + 1, 1); else return;
     e.preventDefault(); e.stopPropagation(); }, true);
   // 15.12: курсор-коло з «+» / «−» (лише миша)
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
@@ -837,6 +844,51 @@ void main(){
     addEventListener('blur', () => zc.classList.remove('on'));
   }
   collect(); setTimeout(collect, 1500);
+})();
+</script>
+<!-- 16.12 (Галя): «випливання» на прокрутці.
+     Immotion: збільшений фрагмент (.zoom) спершу лежить точно на своєму місці на скріні, потім плавно випливає й збільшується до свого місця.
+     Vivere «було → стало»: «стало» виходить з-під «було», більшає й лягає праворуч, трохи наїжджаючи на нього; «було» тьмяніє.
+     Пари різні: перша — «стало» нижче, друга — вище. Лише на широкому екрані; без анімації, якщо її вимкнено в системі. -->
+<style>
+  @media (min-width: 900px) {
+    .pair { grid-template-columns: 46% 1fr; gap: 0; align-items: start; }
+    .pair .after { position: relative; z-index: 2; margin: 72px 0 0 -7%; }
+    .pair.up .after { margin-top: 0; } .pair.up figure:not(.after) { margin-top: 72px; }
+    .pair .after .shot { box-shadow: 0 30px 90px rgba(0,0,0,.5); }
+    .pair figure:not(.after) .shot { transition: filter .9s; }
+    .pair.go figure:not(.after) .shot { filter: brightness(.6) saturate(.6); }
+    .rv-pre { opacity: 0; }
+    .rv-fx { transition: transform 1.8s cubic-bezier(.45,.05,.25,1), opacity .5s ease; }
+  }
+</style>
+<script>
+(() => {
+  if (innerWidth < 900 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const loaded = img => new Promise(r => { if (img && img.complete && img.naturalWidth) return r();
+    if (!img) return r(); img.addEventListener('load', r, { once: true }); setTimeout(r, 2500); });
+  // FLIP: елемент стартує з прямокутника from і пливе на своє місце
+  const fly = (el, from, op0) => { el.classList.remove('rv-pre'); const to = el.getBoundingClientRect();
+    if (!to.width || !from || !from.width) return;
+    el.style.transformOrigin = '0 0'; el.style.opacity = op0 || '0';
+    el.style.transform = 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px) scale(' + (from.width / to.width) + ')';
+    el.getBoundingClientRect(); el.classList.add('rv-fx');
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = ''; el.style.transform = ''; })); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target._rv(); }), { threshold: .4 });
+
+  document.querySelectorAll('.stage .zoom[data-crop]').forEach(z => {
+    const st = z.closest('.stage'), img = st.querySelector('img.shot'); z.classList.add('rv-pre');
+    st._rv = async () => { await loaded(img); await new Promise(r => setTimeout(r, 250));
+      const c = z.dataset.crop.split(',').map(Number), ir = img.getBoundingClientRect(), k = ir.width / 1440;   // координати обрізки — у пікселях макета 1440 px, як у скрипті .zoom
+      fly(z, { left: ir.left + c[0] * k, top: ir.top + c[1] * k, width: c[2] * k }, '1'); };   // видно одразу: шматок відділяється від свого місця
+    io.observe(st); });
+
+  document.querySelectorAll('.pair').forEach((p, i) => {
+    if (i % 2) p.classList.add('up');
+    const a = p.querySelector('.after'), b = p.querySelector('figure:not(.after)'); if (!a || !b) return; a.classList.add('rv-pre');
+    p._rv = async () => { await loaded(a.querySelector('img')); await loaded(b.querySelector('img'));
+      p.classList.add('go'); fly(a, b.getBoundingClientRect()); };
+    io.observe(p); });
 })();
 </script>
 </body>
