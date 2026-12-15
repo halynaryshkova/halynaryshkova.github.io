@@ -688,5 +688,66 @@ void main(){
   requestAnimationFrame(loop);
 })();
 </script>
+<style>
+  /* 15.12 (ментори): клік по екрану — відкрити великим */
+  .lbx-on { cursor: zoom-in; }
+  /* 15.12: курсор-коло у стилі кнопок-стрілок: «+» над екраном, «−» у великому перегляді; скло */
+  #zc { position: fixed; left: 0; top: 0; z-index: 60; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; pointer-events: none;
+    background: rgba(255,255,255,.32); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 6px 18px rgba(4,7,13,.18);   /* 15.12 v2: менше й світле скло */
+    -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+    opacity: 0; transform: scale(.6); transition: opacity .18s, transform .18s; }
+  #zc.on { opacity: 1; transform: scale(1); }
+  #zc::before, #zc::after { content: ''; position: absolute; left: 50%; top: 50%; width: 16px; height: 1.5px; margin: -.75px 0 0 -8px; background: #0D1626; border-radius: 1px; transition: transform .18s; }
+  #zc::after { transform: rotate(90deg); }
+  #zc.out::after { transform: rotate(0deg); }
+  @media (hover: hover) and (pointer: fine) { html.zc-ok .lbx-on, html.zc-ok #lbx { cursor: none; } html.zc-ok #lbx .x, html.zc-ok #lbx .nv { cursor: pointer; } }
+  @media (prefers-reduced-motion: reduce) { #zc, #zc::before, #zc::after { transition: none; } }
+  #lbx { position: fixed; inset: 0; z-index: 50; background: rgba(4,7,13,.94); display: none; overflow: auto; overscroll-behavior: contain; cursor: zoom-out; }
+  #lbx.open { display: block; animation: lbx-in .25s ease; }
+  @keyframes lbx-in { from { opacity: 0 } to { opacity: 1 } }
+  #lbx .in { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 56px 24px; box-sizing: border-box; }
+  #lbx img { display: block; max-width: min(96vw, 1800px); max-height: calc(100vh - 112px); width: auto; height: auto; border-radius: 6px; box-shadow: 0 30px 90px rgba(0,0,0,.5); background: #fff; }
+  #lbx.tall img { max-height: none; width: min(92vw, 960px); }
+  #lbx .x, #lbx .nv { position: fixed; z-index: 2; border: 1px solid rgba(143,163,192,.35); background: rgba(7,11,20,.7); color: #D6DEEC; width: 44px; height: 44px; border-radius: 50%; font: 400 18px/1 'Cascadia Mono', ui-monospace, monospace; cursor: pointer; }
+  #lbx .x { top: 16px; right: 16px; }
+  #lbx .nv { top: 50%; margin-top: -22px; } #lbx .pv { left: 16px; } #lbx .nx { right: 16px; }
+  #lbx .x:hover, #lbx .nv:hover { border-color: #FF5224; color: #FF5224; }
+  @media (max-width: 700px) { #lbx .nv { display: none; } #lbx .in { padding: 64px 8px 24px; } }
+</style>
+<div id="lbx" role="dialog" aria-modal="true" aria-label="Screen"><button class="x" type="button" aria-label="Close">✕</button><button class="nv pv" type="button" aria-label="Previous">←</button><button class="nv nx" type="button" aria-label="Next">→</button><div class="in"><img alt=""></div></div>
+<script>
+// 15.12: лайтбокс — будь-який екран відкривається на весь екран; ← → між екранами сторінки, Esc / клік — закрити
+(() => {
+  const box = document.getElementById('lbx'), im = box.querySelector('img');
+  const SEL = 'img.shot, img.hero-shot, #grid img, .lp img, .pgrid img, .phone .scr > img, .logos img';
+  let list = [], cur = -1, lastFocus = null;
+  const srcOf = el => el.currentSrc || el.getAttribute('src') || el.dataset.src;
+  const collect = () => { list = [...document.querySelectorAll(SEL)].filter(el => !el.closest('#lbx') && srcOf(el)); list.forEach(el => el.classList.add('lbx-on')); };
+  const show = i => { if (!list.length) return; cur = (i + list.length) % list.length; const el = list[cur];
+    im.onload = () => box.classList.toggle('tall', im.naturalHeight / im.naturalWidth > 1.9 && im.naturalWidth > 700);
+    box.classList.remove('tall'); im.src = srcOf(el); im.alt = el.alt || ''; box.scrollTop = 0; };
+  const open = el => { collect(); lastFocus = document.activeElement; show(list.indexOf(el)); box.classList.add('open'); document.documentElement.style.overflow = 'hidden'; box.querySelector('.x').focus({ preventScroll: true }); };
+  const close = () => { box.classList.remove('open'); document.documentElement.style.overflow = ''; im.removeAttribute('src'); if (lastFocus) lastFocus.focus({ preventScroll: true }); };
+  document.addEventListener('click', e => { const el = e.target.closest(SEL); if (el && !el.closest('#lbx')) { e.preventDefault(); open(el); } });
+  box.addEventListener('click', e => { if (e.target.closest('.pv')) return show(cur - 1); if (e.target.closest('.nx')) return show(cur + 1); close(); });
+  addEventListener('keydown', e => { if (!box.classList.contains('open')) return;
+    if (e.key === 'Escape') close(); else if (e.key === 'ArrowLeft') show(cur - 1); else if (e.key === 'ArrowRight') show(cur + 1); else return;
+    e.preventDefault(); e.stopPropagation(); }, true);
+  // 15.12: курсор-коло з «+» / «−» (лише миша)
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const zc = document.createElement('div'); zc.id = 'zc'; zc.setAttribute('aria-hidden', 'true'); document.body.appendChild(zc);
+    document.documentElement.classList.add('zc-ok');
+    let x = -100, y = -100, raf = 0;
+    const place = () => { raf = 0; zc.style.left = x + 'px'; zc.style.top = y + 'px'; };
+    addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(place);
+      const t = e.target, inBox = box.classList.contains('open');
+      const on = inBox ? !t.closest('.x, .nv') : !!(t.closest && t.closest('.lbx-on'));
+      zc.classList.toggle('on', on); zc.classList.toggle('out', inBox); }, { passive: true });
+    document.addEventListener('pointerleave', () => zc.classList.remove('on'));
+    addEventListener('blur', () => zc.classList.remove('on'));
+  }
+  collect(); setTimeout(collect, 1500);
+})();
+</script>
 </body>
 </html>
