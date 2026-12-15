@@ -70,6 +70,9 @@
   /* 14.12 v2: верхній рядок — тими ж тихими підписами, що й на головній (Cascadia, піксельні іконки, помаранчева лінія) */
   .top { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; font: 400 12px/1 var(--f-mono); letter-spacing: .04em; color: var(--mute); }
   .top .right { display: flex; gap: 40px; align-items: center; }
+  /* 15.12 ніч (Галя): About у верхньому рядку — веде на головну одразу до About */
+  .top a.abt { display: flex; align-items: center; gap: 10px; padding: 6px 0; text-decoration: none; color: var(--mute); opacity: .75; transition: opacity .3s, color .3s; }
+  .top a.abt:hover, .top a.abt:focus-visible { opacity: 1; color: var(--ink); }
   .top a.back, .top .langs button { display: flex; align-items: center; gap: 10px; padding: 6px 0; text-decoration: none; color: var(--mute); opacity: .75; transition: opacity .3s; }
   .top a.back:hover, .top .langs button:hover { opacity: 1; }
   .top a.back span, .top .langs button span { background: linear-gradient(var(--brand), var(--brand)) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
@@ -256,6 +259,7 @@
   <div class="top">
     <a href="./" class="back" aria-label="Back to portfolio" title="Back to portfolio"><i class="ic-bk"><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b></i></a>
     <div class="right">
+      <a class="abt" href="./#about"><i class="ic-ab" aria-hidden="true"></i><span data-l="en">About</span><span data-l="de">Über mich</span></a>
       <button type="button" class="ct" data-contact><i class="ic-ml"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>Contact</span></button>
       <div class="langs"><button data-set="en"><span>EN</span></button><button data-set="de"><span>DE</span></button></div>
     </div>
@@ -561,6 +565,15 @@ void main(){
   /* 15.12: і при наведенні / натисканні — одразу суцільний червоний, без мерехтіння */
   [data-contact]:hover .ic-ml b:not(.o), [data-contact]:active .ic-ml b:not(.o), [data-contact]:focus-visible .ic-ml b:not(.o) { animation: none; opacity: 1; background: #FF5224; }
   @media (prefers-reduced-motion: reduce) { .ic-ml b { animation: none !important; } }
+  /* 16.12 (Галя): іконка «About» — пташка в польоті, буква V (сітка 9×5, крок 3 px, як у конвертика).
+     9 кубиків: 4 ліве крило, помаранчева точка-тіло (b.e), 4 праве. Скрипт нижче махає крилами кадрами:
+     крила опускаються — точка піднімається, і навпаки. На наведенні: крила помаранчеві, точка світла.
+     Пункт About на головній — #aboutnav, у кейсах — a.abt */
+  .ic-ab { position: relative; display: block; width: 26px; height: 14px; transform: translateY(-2px); transition: transform .3s ease; }
+  .ic-ab b { position: absolute; width: 2px; height: 2px; background: currentColor; transition: background .3s; } .ic-ab b.e { background: #FF5224; }
+  #aboutnav:hover .ic-ab, a.abt:hover .ic-ab, #aboutnav:focus-visible .ic-ab, a.abt:focus-visible .ic-ab { transform: translateY(-4px); }
+  #aboutnav:hover .ic-ab b:not(.e), a.abt:hover .ic-ab b:not(.e), #aboutnav:focus-visible .ic-ab b:not(.e), a.abt:focus-visible .ic-ab b:not(.e) { background: #FF5224; }
+  #aboutnav:hover .ic-ab b.e, a.abt:hover .ic-ab b.e, #aboutnav:focus-visible .ic-ab b.e, a.abt:focus-visible .ic-ab b.e { background: #D6DEEC; }
   /* 15.12 (ментори): без помаранчевого підкреслення — лише колір */
   .top .ct span, #cpanel .big { background-image: none !important; }
   /* пункт меню на сторінці кейсу */
@@ -628,6 +641,20 @@ void main(){
   if (CALL_URL) { document.getElementById('cp-call-a').href = CALL_URL; document.getElementById('cp-call').hidden = false; }
   new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   label();
+})();
+// 16.12 (Галя): пташка «About» махає крилами. Рядок (0–4) кожного з 9 кубиків у кожному кадрі; 5-й кубик — точка-тіло.
+// Крила вгору — точка внизу (V); крила вниз — точка вгорі. Пауза на V, ніби ширяє.
+(() => {
+  const F = [[0,1,2,3,4,3,2,1,0], [1,1,2,2,3,2,2,1,1], [2,2,2,2,1,2,2,2,2], [4,3,2,2,1,2,2,3,4]];
+  const SEQ = [0, 0, 0, 1, 2, 3, 3, 2, 1];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let k = 0;
+  const draw = () => { const f = F[SEQ[k % SEQ.length]];
+    document.querySelectorAll('.ic-ab').forEach(ic => {
+      if (!ic.children.length) { ic.innerHTML = '<b></b><b></b><b></b><b></b><b class="e"></b><b></b><b></b><b></b><b></b>'; [...ic.children].forEach((b, c) => b.style.left = c * 3 + 'px'); }
+      [...ic.children].forEach((b, c) => b.style.top = f[c] * 3 + 'px'); });
+    k++; };
+  draw(); if (!still) setInterval(draw, 130);
 })();
 </script>
 
@@ -768,6 +795,7 @@ void main(){
   #lbx .in { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 56px 24px; box-sizing: border-box; }
   #lbx img { display: block; max-width: min(96vw, 1800px); max-height: calc(100vh - 112px); width: auto; height: auto; border-radius: 6px; box-shadow: 0 30px 90px rgba(0,0,0,.5); background: #fff; }
   #lbx.tall img { max-height: none; width: min(92vw, 960px); }
+  #lbx.big img { max-height: none; max-width: none; }
   #lbx .x, #lbx .nv { position: fixed; z-index: 2; border: 1px solid rgba(143,163,192,.35); background: rgba(7,11,20,.7); color: #D6DEEC; width: 44px; height: 44px; border-radius: 50%; font: 400 18px/1 'Cascadia Mono', ui-monospace, monospace; cursor: pointer; }
   #lbx .x { top: 16px; right: 16px; }
   #lbx .nv { top: 50%; margin-top: -22px; } #lbx .pv { left: 16px; } #lbx .nx { right: 16px; }
@@ -784,8 +812,13 @@ void main(){
   const srcOf = el => el.currentSrc || el.getAttribute('src') || el.dataset.src;
   const collect = () => { list = [...document.querySelectorAll(SEL)].filter(el => !el.closest('#lbx') && srcOf(el)); list.forEach(el => el.classList.add('lbx-on')); };
   const show = i => { if (!list.length) return; cur = (i + list.length) % list.length; const el = list[cur];
-    im.onload = () => box.classList.toggle('tall', im.naturalHeight / im.naturalWidth > 1.9 && im.naturalWidth > 700);
-    box.classList.remove('tall'); im.src = srcOf(el); im.alt = el.alt || ''; box.scrollTop = 0; };
+    const elW = el.getBoundingClientRect().width;
+    im.onload = () => { const nw = im.naturalWidth, nh = im.naturalHeight, tall = nh / nw > 1.9 && nw > 700;
+      box.classList.toggle('tall', tall);
+      // 15.12 ніч (Галя): «+» має збільшувати. Якщо по висоті екрана картинка вийшла б не більшою, ніж на сторінці, — на всю ширину, з прокруткою
+      const fitW = Math.min(innerWidth * .96, 1800, (innerHeight - 112) * nw / nh);
+      if (!tall && fitW < elW * 1.15) { box.classList.add('big'); im.style.width = Math.round(Math.min(innerWidth * .96, Math.max(nw, elW * 1.25))) + 'px'; } };
+    box.classList.remove('tall', 'big'); im.style.width = ''; im.src = srcOf(el); im.alt = el.alt || ''; box.scrollTop = 0; };
   const open = el => { collect(); lastFocus = document.activeElement; show(list.indexOf(el)); box.classList.add('open'); document.documentElement.style.overflow = 'hidden'; box.querySelector('.x').focus({ preventScroll: true }); };
   const close = () => { box.classList.remove('open'); document.documentElement.style.overflow = ''; im.removeAttribute('src'); if (lastFocus) lastFocus.focus({ preventScroll: true }); };
   document.addEventListener('click', e => { const el = e.target.closest(SEL); if (el && !el.closest('#lbx')) { e.preventDefault(); open(el); } });
