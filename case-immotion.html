@@ -371,10 +371,10 @@ document.querySelectorAll('img[data-src]').forEach(img => {
 });
 // збільшені фрагменти: вирізаємо прямокутник із того самого файлу
 document.querySelectorAll('.zoom[data-crop]').forEach(z => {
-  const [x, y, w, h] = z.dataset.crop.split(',').map(Number);
+  const c0 = z.dataset.crop.split(',').map(Number);   // 15.12: координати в пікселях макета 1440 px; файл може бути @2x/@3x — масштабуємо
   const im = new Image();
   im.onload = () => {
-    const W = im.naturalWidth, H = im.naturalHeight;
+    const W = im.naturalWidth, H = im.naturalHeight, s = W / 1440, [x, y, w, h] = c0.map(v => v * s);
     z.style.aspectRatio = w + ' / ' + h;
     z.style.backgroundImage = 'url(' + z.dataset.img + ')';
     z.style.backgroundSize = (W / w * 100) + '% auto';
@@ -662,6 +662,8 @@ void main(){
     el.addEventListener('pointerleave', () => { it.mx = it.my = -1e4; });
     return it;
   });
+  // 15.12 ДОСЛІД (Галя): на ОДНІЙ підложці світлі кубики злегка розлітаються від курсора, темні лишаються (як інтро, але дуже тихо)
+  items.forEach(sc => { sc.scatter = true; sc.lx = null; });   // 15.12: розліт кубиків — на всіх підложках (Галя: «всюди»)
   const fit = it => { const r = it.el.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
     it.d = d; it.w = r.width; it.h = r.height; it.c.width = Math.round(r.width * d); it.c.height = Math.round(r.height * d); };
   const draw = (it, t) => {
@@ -670,17 +672,59 @@ void main(){
     if (!it.pat || it.pd !== d) {   // 14.12: плитка 64×64 клітинки; кожна — один із 3 близьких тонів (глибина, як на тлі сайту) + щілина
       const N = 64, k = P * d, c = document.createElement('canvas'); c.width = c.height = N * k; const x = c.getContext('2d');
       const TONES = ['rgba(255,255,255,.035)', 'rgba(7,11,20,0)', 'rgba(7,11,20,.04)']   /* 14.12: тони споріднені — ледь світліший / свій / ледь темніший */, gp = Math.max(1, Math.round(0.9 * d));
-      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { x.fillStyle = TONES[Math.floor(Math.random() * 3)]; x.fillRect(i * k, j * k, k, k); }
-      x.fillStyle = GAP; for (let i = 0; i < N; i++) { x.fillRect(0, i * k, N * k, gp); x.fillRect(i * k, 0, gp, N * k); }
-      it.pat = g.createPattern(c, 'repeat'); it.pat.setTransform(new DOMMatrix([1 / d, 0, 0, 1 / d, 0, 0])); it.pd = d; }
+      const map = new Uint8Array(N * N); for (let q = 0; q < N * N; q++) map[q] = Math.floor(Math.random() * 3);
+      const paint = (x, skipLight) => { for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const v = map[j * N + i]; if (skipLight && v !== 1) continue;   /* 15.12 v6: на дослідній — рухаються і світлі, і темні */ x.fillStyle = TONES[v]; x.fillRect(i * k, j * k, k, k); }
+        x.fillStyle = GAP; for (let i = 0; i < N; i++) { x.fillRect(0, i * k, N * k, gp); x.fillRect(i * k, 0, gp, N * k); } };
+      paint(x, false);
+      it.pat = g.createPattern(c, 'repeat'); it.pat.setTransform(new DOMMatrix([1 / d, 0, 0, 1 / d, 0, 0])); it.pd = d;
+      if (it.scatter) { const c2 = document.createElement('canvas'); c2.width = c2.height = N * k; paint(c2.getContext('2d'), true);
+        it.pat2 = g.createPattern(c2, 'repeat'); it.pat2.setTransform(new DOMMatrix([1 / d, 0, 0, 1 / d, 0, 0])); it.map = map; it.N = N; } }
     g.fillStyle = it.pat; g.fillRect(0, 0, w, h);
+    if (it.scatter) scatter(it);   // розліт — до «дихання», щоб хвилі розчиняли й розлетілі кубики
     g.globalCompositeOperation = 'destination-out';
     const blob = (x, y, r, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
     const m = Math.max(w, h);
     blob(w * (0.5 + 0.4 * Math.sin(t * 0.21)), h * (0.5 + 0.4 * Math.cos(t * 0.17)), m * 0.45, 0.75);
     blob(w * (0.5 + 0.45 * Math.cos(t * 0.13 + 2)), h * (0.5 + 0.45 * Math.sin(t * 0.19 + 1)), m * 0.35, 0.6);
+    if (it.scatter) return;
     if (it.mx > -1e3) blob(it.mx, it.my, R, 1);
-  };  const io = new IntersectionObserver(es => es.forEach(e => { const it = items.find(i => i.el === e.target); it.on = e.isIntersecting; if (it.on) { fit(it); draw(it, performance.now() / 1000); } }));
+  };
+  const scatter = it => {
+    // 15.12 v2 (Галя: «як через рідину» → «більше розходитись і повільніше закриватись»):
+    // кожен світлий кубик пам'ятає свій зсув; курсор у русі відштовхує, а назад вони повзуть повільно (~3 с)
+    const { g, w, h } = it, RS = 160, MAXD = 34, KICK = 6, BACK = 0.974,   /* 15.12 v5: ще сильніше */   /* 15.12 v4: v2, але сильніше (було RS 120, MAXD 18, KICK 3.2) */ LIGHT = 'rgba(255,255,255,.06)', DARK = 'rgba(7,11,20,.09)';
+    const cols = Math.ceil(w / P) + 1, rows = Math.ceil(h / P) + 1;
+    if (!it.ox || it.cols !== cols || it.rows !== rows) { it.ox = new Float32Array(cols * rows); it.oy = new Float32Array(cols * rows); it.act = new Set(); it.cols = cols; it.rows = rows; }
+    const N = it.N, map = it.map, ox = it.ox, oy = it.oy, act = it.act;
+    if (it.mx > -1e3) {
+      const v = it.lx == null ? 0 : Math.hypot(it.mx - it.lx, it.my - it.ly); it.lx = it.mx; it.ly = it.my;
+      const e = Math.min(1, v / 10);
+      if (e > 0.02) {
+        const cx = it.mx, cy = it.my;
+        const i0 = Math.max(0, Math.floor((cx - RS) / P)), i1 = Math.min(cols - 1, Math.ceil((cx + RS) / P));
+        const j0 = Math.max(0, Math.floor((cy - RS) / P)), j1 = Math.min(rows - 1, Math.ceil((cy + RS) / P));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          if (map[(j % N) * N + (i % N)] === 1) continue;   // 15.12 v6: «свій» тон стоїть, світлі й темні летять
+          const dx = i * P + P / 2 - cx, dy = j * P + P / 2 - cy, dd = Math.hypot(dx, dy);
+          if (dd >= RS || dd < 0.01) continue;
+          const f = 1 - dd / RS, q = j * cols + i, k = KICK * e * f * f / dd;
+          let nx = ox[q] + dx * k, ny = oy[q] + dy * k; const L = Math.hypot(nx, ny), lim = MAXD * (0.35 + 0.65 * f);
+          if (L > lim) { nx *= lim / L; ny *= lim / L; }
+          ox[q] = nx; oy[q] = ny; act.add(q);
+        }
+      }
+    } else it.lx = null;
+    if (!act.size) return;
+    g.globalCompositeOperation = 'source-over';
+    const s = P - 0.9;
+    for (const q of act) { const i = q % cols, j = (q / cols) | 0; g.clearRect(i * P + 0.9, j * P + 0.9, s, s); }   // місце, звідки кубик пішов, — темніше
+    for (const q of act) {
+      const i = q % cols, j = (q / cols) | 0;
+      g.fillStyle = map[(j % N) * N + (i % N)] === 0 ? LIGHT : DARK;
+      g.fillRect(i * P + 0.9 + Math.round(ox[q] / P) * P, j * P + 0.9 + Math.round(oy[q] / P) * P, s, s);   // 15.12 v7: стрибками по клітинках сітки, як в інтро (не плавно)
+      ox[q] *= BACK; oy[q] *= BACK;
+      if (Math.abs(ox[q]) < 0.12 && Math.abs(oy[q]) < 0.12) { ox[q] = oy[q] = 0; act.delete(q); }
+    }  };  const io = new IntersectionObserver(es => es.forEach(e => { const it = items.find(i => i.el === e.target); it.on = e.isIntersecting; if (it.on) { fit(it); draw(it, performance.now() / 1000); } }));
   items.forEach(it => io.observe(it.el));
   addEventListener('resize', () => items.forEach(it => { if (it.on) fit(it); }));
   if (still) return;
