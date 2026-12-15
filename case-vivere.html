@@ -541,6 +541,8 @@ void main(){
   .ic-ml b:not(.o) { animation: ml-br 2.4s ease-in-out infinite; }
   .ic-ml b:nth-child(2n) { animation-delay: -.8s; } .ic-ml b:nth-child(3n) { animation-delay: -1.6s; } .ic-ml b:nth-child(5n) { animation-delay: -1.2s; }
   @keyframes ml-br { 50% { opacity: .25; } }
+  /* 15.12: панель контактів відкрита — конвертик завмирає червоним */
+  html.ct-on .ic-ml b:not(.o) { animation: none; opacity: 1; background: #FF5224; }
   @media (prefers-reduced-motion: reduce) { .ic-ml b { animation: none !important; } }
   /* 15.12 (ментори): без помаранчевого підкреслення — лише колір */
   .top .ct span, #cpanel .big { background-image: none !important; }
@@ -588,8 +590,8 @@ void main(){
     hint.classList.remove('ok'); hint.innerHTML = t().copy;
   };
   let back = null;
-  const open = () => { back = document.activeElement; label(); p.classList.add('on'); p.setAttribute('aria-hidden', 'false'); setTimeout(() => p.querySelector('.x').focus(), 50); };
-  const close = () => { p.classList.remove('on'); p.setAttribute('aria-hidden', 'true'); if (back && back.focus) back.focus(); };
+  const open = () => { back = document.activeElement; label(); p.classList.add('on'); document.documentElement.classList.add('ct-on'); p.setAttribute('aria-hidden', 'false'); setTimeout(() => p.querySelector('.x').focus(), 50); };
+  const close = () => { p.classList.remove('on'); document.documentElement.classList.remove('ct-on'); p.setAttribute('aria-hidden', 'true'); if (back && back.focus) back.focus(); };
   document.querySelectorAll('[data-contact]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); open(); b.blur(); }));
   p.querySelector('.veil').onclick = close; p.querySelector('.x').onclick = close;
   addEventListener('keydown', e => { if (e.key === 'Escape' && p.classList.contains('on')) { e.stopImmediatePropagation(); close(); } }, true);
