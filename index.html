@@ -144,16 +144,16 @@
 <div id="hero">
   <svg class="name fade" viewBox="0 0 1920 1080"><g id="nameG" fill="#FF5224"></g></svg>
   <div class="role fade" data-t="role">UX/UI Designer</div>
-  <a class="case fade" href="case-immotion.html" style="left:72px"><div class="cover"><canvas id="cov1"></canvas></div><div class="cap"><b>Immotion</b><span data-t="c1">UX/UI, moderation platform</span></div></a>
-  <a class="case fade" href="case-raumfrei.html" style="left:648px"><div class="cover"><img src="case-raumfrei/cover-card.jpg" alt=""></div><div class="cap"><b>Raumfrei</b><span data-t="c2">UX/UI, landing page and app</span></div></a>
-  <a class="case fade" href="case-vivere.html" style="left:1224px"><div class="cover"><img src="case-vivere/cover-card.jpg" alt=""></div><div class="cap"><b>Vivere</b><span data-t="c3">Logo and website redesign</span></div></a>
+  <a class="case fade" href="case-immotion.html" style="left:72px"><div class="cover"><canvas id="cov1"></canvas></div><div class="cap"><b>Immotion</b><span data-t="c1">B2B · PropTech</span></div></a>
+  <a class="case fade" href="case-raumfrei.html" style="left:648px"><div class="cover"><img src="case-raumfrei/cover-card.jpg" alt=""></div><div class="cap"><b>Raumfrei</b><span data-t="c2">B2C · PropTech</span></div></a>
+  <a class="case fade" href="case-vivere.html" style="left:1224px"><div class="cover"><img src="case-vivere/cover-card.jpg" alt=""></div><div class="cap"><b>Vivere</b><span data-t="c3">B2C · Healthcare</span></div></a>
 </div>
 <script>
 // 13.12: мови EN/DE, як у кейсі: ?lang → localStorage jd-lang → мова браузера (de) → en
 (() => {
   const T = {
-    en: { role: 'UX/UI Designer', c1: 'UX/UI, moderation platform', c2: 'UX/UI, landing page and app', c3: 'Logo and website redesign', soon: 'Cover coming soon', fs: 'Full screen', fx: 'Exit full screen', skip: 'Skip intro' },
-    de: { role: 'UX/UI Designerin', c1: 'UX/UI, Moderationsplattform', c2: 'UX/UI, Landingpage und App', c3: 'Logo- und Website-Redesign', soon: 'Cover folgt', fs: 'Vollbild', fx: 'Vollbild beenden', skip: 'Intro überspringen' },
+    en: { role: 'UX/UI Designer', c1: 'B2B · PropTech', c2: 'B2C · PropTech', c3: 'B2C · Healthcare', soon: 'Cover coming soon', fs: 'Full screen', fx: 'Exit full screen', skip: 'Skip intro' },
+    de: { role: 'UX/UI Designerin', c1: 'B2B · PropTech', c2: 'B2C · PropTech', c3: 'B2C · Healthcare', soon: 'Cover folgt', fs: 'Vollbild', fx: 'Vollbild beenden', skip: 'Intro überspringen' },
   };
   const q = new URLSearchParams(location.search).get('lang');
   let saved = null; try { saved = localStorage.getItem('jd-lang'); } catch (e) {}
@@ -1490,7 +1490,13 @@ layout(); requestAnimationFrame(frame);
   .top .ct:hover { opacity: 1; }
   .top .ct span { background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
   .top .ct:hover span { background-size: 100% 1px; color: var(--ink, #D6DEEC); }
-  @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
+  /* 15.12 (Юра): без «Click to copy» — на наведенні біля пошти піксельна іконка «копіювати» */
+  #cpanel #cp-mail { position: relative; }
+  #cpanel .ic-cp { position: absolute; left: calc(100% + 14px); top: 50%; display: grid; grid-template-columns: repeat(7, 2px); grid-auto-rows: 2px; gap: 1px; color: #FF5224;
+    opacity: 0; transform: translate(-4px, -60%); transition: opacity .3s, transform .3s; }
+  #cpanel .ic-cp b { background: currentColor; } #cpanel .ic-cp b.o { background: transparent; }
+  #cpanel #cp-mail:hover .ic-cp, #cpanel #cp-mail:focus-visible .ic-cp { opacity: 1; transform: translate(0, -60%); }
+  @media (hover: none) { #cpanel .ic-cp { opacity: .8; transform: translate(0, -60%); } }  @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
 </style>
 <div id="cpanel" aria-hidden="true">
   <div class="veil"></div>
@@ -1498,12 +1504,12 @@ layout(); requestAnimationFrame(frame);
     <button class="x" type="button"><i class="ic-x"><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b></i><span data-c="close">Close</span></button>
     <div>
       <div class="lab" id="cp-t1">E-mail</div>
-      <button class="big" type="button" id="cp-mail">halynaryshkova@gmail.com</button>
+      <button class="big" type="button" id="cp-mail">halynaryshkova@gmail.com<i class="ic-cp" aria-hidden="true"><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b></i></button>
       <div class="hint" id="cp-hint"></div>
     </div>
     <div>
       <div class="lab">LinkedIn</div>
-      <a class="big" href="https://www.linkedin.com/in/halyna-ryshkova-b67249237" target="_blank" rel="noopener">Halyna Ryshkova ↗</a>
+      <a class="big" href="https://www.linkedin.com/in/halynaryshkova" target="_blank" rel="noopener">linkedin.com/in/halynaryshkova ↗</a>
     </div>
     <div id="cp-call" hidden>
       <div class="lab" data-c="call">Book a call</div>
@@ -1517,8 +1523,8 @@ layout(); requestAnimationFrame(frame);
   // «book a call»: вставити сюди посилання на сторінку бронювання Google Calendar (Appointment schedule). Порожньо — блок схований.
   const CALL_URL = '';
   const L = {
-    en: { menu: 'Contact', close: 'Close', copy: 'Click to copy, or <a href="mailto:' + MAIL + '">open mail app</a>', ok: 'Copied ✓', call: 'Book a call', callt: '20 min, Google Meet' },
-    de: { menu: 'Kontakt', close: 'Schließen', copy: 'Zum Kopieren klicken oder <a href="mailto:' + MAIL + '">Mail-App öffnen</a>', ok: 'Kopiert ✓', call: 'Termin buchen', callt: '20 Min., Google Meet' },
+    en: { menu: 'Contact', close: 'Close', copy: '<a href="mailto:' + MAIL + '">Open mail app</a>', ok: 'Copied ✓', call: 'Book a call', callt: '20 min, Google Meet' },
+    de: { menu: 'Kontakt', close: 'Schließen', copy: '<a href="mailto:' + MAIL + '">Mail-App öffnen</a>', ok: 'Kopiert ✓', call: 'Termin buchen', callt: '20 Min., Google Meet' },
   };
   const p = document.getElementById('cpanel'), hint = document.getElementById('cp-hint');
   const t = () => L[document.documentElement.lang] || L.en;

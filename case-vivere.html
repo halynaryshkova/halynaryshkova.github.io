@@ -221,6 +221,13 @@
   .pair figcaption, .sync figcaption { margin-bottom: 12px; font: 400 13px var(--f-mono); letter-spacing: .04em; color: var(--mute); }
   .pair .after figcaption, .sync .after figcaption { color: var(--brand); }
   .pair .shot { border-radius: 4px; }
+  /* 15.12 (Нікіта): «до» приглушене — погляд іде на «після» */
+  .pair figure:not(.after) .shot, .logos figure:not(.after) .lg { filter: brightness(.78) saturate(.7); transition: filter .4s; }
+  .pair figure:not(.after):hover .shot, .logos figure:not(.after):hover .lg { filter: none; }
+  /* 15.12 (Юра): UI-кіт — без «scroll inside»: увесь аркуш трьома колонками на підкладці */
+  .kit { margin-top: 40px; padding: 48px; border-radius: 10px; background: #E9EDF4; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; align-items: start; }
+  .kit img { display: block; width: 100%; border-radius: 6px; background: #fff; box-shadow: 0 1px 2px rgba(13,22,38,.06), 0 18px 40px rgba(13,22,38,.12); }
+  @media (max-width: 900px) { .kit { padding: 20px; gap: 16px; grid-template-columns: 1fr; } }
   .sync { margin-top: 40px; }
   .sync .lp { margin-top: 0; }
   .logos { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 40px; }
@@ -250,7 +257,6 @@
     <div class="right">
       <button type="button" class="ct" data-contact><i class="ic-ml"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>Contact</span></button>
       <div class="langs"><button data-set="en"><span>EN</span></button><button data-set="de"><span>DE</span></button></div>
-      <span class="pg">03 / 03</span>
     </div>
   </div>
 
@@ -267,15 +273,16 @@
         <dt><span data-l="en">Role</span><span data-l="de">Rolle</span></dt>
         <dd><span data-l="en">Logo, UI redesign, type system</span><span data-l="de">Logo, UI-Redesign, Typografie-System</span></dd>
         <dt><span data-l="en">Type</span><span data-l="de">Art</span></dt>
-        <dd><span data-l="en">Real project, in-house</span><span data-l="de">Echtes Projekt, inhouse</span></dd>
-        <dt>Status</dt><dd>Live, <a class="live" href="https://vivere-pflege.de" target="_blank" rel="noopener">vivere-pflege.de ↗</a></dd>
+        <dd><span data-l="en">In-house, B2C</span><span data-l="de">Inhouse, B2C</span></dd>
+        <dt>Domain</dt><dd>Healthcare</dd>
+        <dt>URL</dt><dd><a class="live" href="https://vivere-pflege.de" target="_blank" rel="noopener">vivere-pflege.de ↗</a></dd>
         <dt>Tools</dt><dd>Figma</dd>
       </dl>
     </div>
   </div>
 
   <section class="sec">
-    <div class="label"><b>01</b><span data-l="en">Starting point</span><span data-l="de">Ausgangslage</span></div>
+    <div class="label"><span data-l="en">Starting point</span><span data-l="de">Ausgangslage</span></div>
     <div class="body">
       <h2 data-l="en">A site built straight in code</h2>
       <h2 data-l="de">Eine Seite, direkt im Code gebaut</h2>
@@ -287,7 +294,7 @@
   </section>
 
   <section class="sec">
-    <div class="label"><b>02</b><span data-l="en">Logo</span><span data-l="de">Logo</span></div>
+    <div class="label"><span data-l="en">Logo</span><span data-l="de">Logo</span></div>
     <div class="body" style="max-width:none">
       <h2 data-l="en">The logo: before → now</h2>
       <h2 data-l="de">Das Logo: vorher → jetzt</h2>
@@ -301,10 +308,10 @@
   </section>
 
   <section>
-    <div class="label" style="margin-bottom:8px"><b>03</b><span data-l="en">Before → after</span><span data-l="de">Vorher → nachher</span></div>
+    <div class="label" style="margin-bottom:8px"><span data-l="en">Before → after</span><span data-l="de">Vorher → nachher</span></div>
 
     <div class="moment">
-      <div class="say"><div class="num">01 / 02</div><div>
+      <div class="say"><div class="num"></div><div>
         <h3 data-l="en">First screen</h3>
         <h3 data-l="de">Erster Screen</h3>
         <p data-l="en">The headline and the buttons now follow the type system; the advantages and the quality badge sit in one calm block under the photo.</p>
@@ -315,7 +322,7 @@
     </div>
 
     <div class="moment">
-      <div class="say"><div class="num">02 / 02</div><div>
+      <div class="say"><div class="num"></div><div>
         <h3 data-l="en">Services</h3>
         <h3 data-l="de">Leistungen</h3>
         <p data-l="en">Section headlines got one style across the page. The service cards got one size for text, one look for icons and links.</p>
@@ -325,19 +332,18 @@
   </section>
 
   <section class="sec">
-    <div class="label"><b>04</b><span data-l="en">Type system</span><span data-l="de">Typografie</span></div>
+    <div class="label"><span data-l="en">Type system</span><span data-l="de">Typografie</span></div>
     <div class="body" style="max-width:none">
       <h2 data-l="en">Fonts for the website</h2>
       <h2 data-l="de">Schriften für die Website</h2>
       <p style="max-width:760px" data-l="en">One document for the developer: every text style with font, size and line height, plus brand colours, buttons and links, and how they look in real blocks.</p>
       <p style="max-width:760px" data-l="de">Ein Dokument für den Entwickler: jeder Textstil mit Schrift, Größe und Zeilenhöhe, dazu Markenfarben, Buttons und Links und wie sie in echten Blöcken aussehen.</p>
-      <div class="lp"><img data-src="case-vivere/type-full.jpg" alt="Vivere: type styles for the website"></div>
-      <div class="lp-hint"><span data-l="en">Scroll inside ↓</span><span data-l="de">Innen scrollen ↓</span></div>
+      <div class="kit"><img data-src="case-vivere/type-1.jpg" alt="Vivere: type styles, desktop"><img data-src="case-vivere/type-2.jpg" alt="Vivere: type styles, mobile; buttons and colours"><img data-src="case-vivere/type-3.jpg" alt="Vivere: components in real blocks"></div>
     </div>
   </section>
 
   <section class="sec">
-    <div class="label"><b>05</b><span data-l="en">Outcome</span><span data-l="de">Fazit</span></div>
+    <div class="label"><span data-l="en">Outcome</span><span data-l="de">Fazit</span></div>
     <div class="body">
       <h2 data-l="en">What came out</h2>
       <h2 data-l="de">Ergebnis</h2>
@@ -553,7 +559,13 @@ void main(){
   .top .ct:hover { opacity: 1; }
   .top .ct span { background: linear-gradient(#FF5224, #FF5224) 0 100% / 0 1px no-repeat; padding-bottom: 3px; transition: background-size .35s ease, color .3s; }
   .top .ct:hover span { background-size: 100% 1px; color: var(--ink, #D6DEEC); }
-  @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
+  /* 15.12 (Юра): без «Click to copy» — на наведенні біля пошти піксельна іконка «копіювати» */
+  #cpanel #cp-mail { position: relative; }
+  #cpanel .ic-cp { position: absolute; left: calc(100% + 14px); top: 50%; display: grid; grid-template-columns: repeat(7, 2px); grid-auto-rows: 2px; gap: 1px; color: #FF5224;
+    opacity: 0; transform: translate(-4px, -60%); transition: opacity .3s, transform .3s; }
+  #cpanel .ic-cp b { background: currentColor; } #cpanel .ic-cp b.o { background: transparent; }
+  #cpanel #cp-mail:hover .ic-cp, #cpanel #cp-mail:focus-visible .ic-cp { opacity: 1; transform: translate(0, -60%); }
+  @media (hover: none) { #cpanel .ic-cp { opacity: .8; transform: translate(0, -60%); } }  @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
 </style>
 <div id="cpanel" aria-hidden="true">
   <div class="veil"></div>
@@ -561,12 +573,12 @@ void main(){
     <button class="x" type="button"><i class="ic-x"><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b></i><span data-c="close">Close</span></button>
     <div>
       <div class="lab" id="cp-t1">E-mail</div>
-      <button class="big" type="button" id="cp-mail">halynaryshkova@gmail.com</button>
+      <button class="big" type="button" id="cp-mail">halynaryshkova@gmail.com<i class="ic-cp" aria-hidden="true"><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b></i></button>
       <div class="hint" id="cp-hint"></div>
     </div>
     <div>
       <div class="lab">LinkedIn</div>
-      <a class="big" href="https://www.linkedin.com/in/halyna-ryshkova-b67249237" target="_blank" rel="noopener">Halyna Ryshkova ↗</a>
+      <a class="big" href="https://www.linkedin.com/in/halynaryshkova" target="_blank" rel="noopener">linkedin.com/in/halynaryshkova ↗</a>
     </div>
     <div id="cp-call" hidden>
       <div class="lab" data-c="call">Book a call</div>
@@ -580,8 +592,8 @@ void main(){
   // «book a call»: вставити сюди посилання на сторінку бронювання Google Calendar (Appointment schedule). Порожньо — блок схований.
   const CALL_URL = '';
   const L = {
-    en: { menu: 'Contact', close: 'Close', copy: 'Click to copy, or <a href="mailto:' + MAIL + '">open mail app</a>', ok: 'Copied ✓', call: 'Book a call', callt: '20 min, Google Meet' },
-    de: { menu: 'Kontakt', close: 'Schließen', copy: 'Zum Kopieren klicken oder <a href="mailto:' + MAIL + '">Mail-App öffnen</a>', ok: 'Kopiert ✓', call: 'Termin buchen', callt: '20 Min., Google Meet' },
+    en: { menu: 'Contact', close: 'Close', copy: '<a href="mailto:' + MAIL + '">Open mail app</a>', ok: 'Copied ✓', call: 'Book a call', callt: '20 min, Google Meet' },
+    de: { menu: 'Kontakt', close: 'Schließen', copy: '<a href="mailto:' + MAIL + '">Mail-App öffnen</a>', ok: 'Kopiert ✓', call: 'Termin buchen', callt: '20 Min., Google Meet' },
   };
   const p = document.getElementById('cpanel'), hint = document.getElementById('cp-hint');
   const t = () => L[document.documentElement.lang] || L.en;
@@ -723,7 +735,7 @@ void main(){
 // 15.12: лайтбокс — будь-який екран відкривається на весь екран; ← → між екранами сторінки, Esc / клік — закрити
 (() => {
   const box = document.getElementById('lbx'), im = box.querySelector('img');
-  const SEL = 'img.shot, img.hero-shot, #grid img, .lp img, .pgrid img, .phone .scr > img, .logos img';
+  const SEL = 'img.shot, img.hero-shot, #grid img, .lp img, .kit img, .pgrid img, .phone .scr > img, .logos img';
   let list = [], cur = -1, lastFocus = null;
   const srcOf = el => el.currentSrc || el.getAttribute('src') || el.dataset.src;
   const collect = () => { list = [...document.querySelectorAll(SEL)].filter(el => !el.closest('#lbx') && srcOf(el)); list.forEach(el => el.classList.add('lbx-on')); };
