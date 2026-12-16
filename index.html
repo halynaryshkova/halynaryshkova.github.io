@@ -1903,6 +1903,7 @@ layout(); requestAnimationFrame(frame);
     font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .03em; color: #D6DEEC; padding: 9px 12px; border-radius: 4px;
     background: rgba(13,22,38,.9); border: 1px solid #24324a; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
   @media (hover: hover) { #hsecnav button:hover .tip { opacity: 1; transform: translate(0, -50%); } }
+  #hsecnav button:focus-visible .tip { opacity: 1; transform: translate(0, -50%); }
   html[lang="en"] #hsecnav [data-l="de"], html[lang="de"] #hsecnav [data-l="en"] { display: none; }
 </style>
 <div id="hsecnav"><button id="hnvup" type="button" aria-label="Back to top"><span class="ar">↑</span><span class="tip"><span data-l="en">Back to top</span><span data-l="de">Nach oben</span></span></button><button id="hnvdn" type="button" aria-label="About"><span class="ar">↓</span><span class="tip"><span data-l="en">About</span><span data-l="de">Über mich</span></span></button></div>
@@ -1917,8 +1918,8 @@ layout(); requestAnimationFrame(frame);
   addEventListener('keydown', e => {
     if (!on() || e.altKey || e.ctrlKey || e.metaKey) return;
     if (document.querySelector('#cpanel.on') || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return;
-    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); toAbout(); }
-    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); toTop(); }
+    if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === 'End') { e.preventDefault(); toAbout(); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp' || e.key === 'Home') { e.preventDefault(); toTop(); }
   });
 })();
 </script>
