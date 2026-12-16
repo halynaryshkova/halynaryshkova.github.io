@@ -1694,7 +1694,7 @@ layout(); requestAnimationFrame(frame);
   const talk = () => { const c = document.querySelector('#top [data-contact]'); if (c) c.click(); };
   document.querySelectorAll('[data-open-contact]').forEach(b => b.onclick = e => { e.stopPropagation(); talk(); });
   // телефон: копія About у кінці списку карток
-  setTimeout(() => { const mc = document.getElementById('mcards'); if (!mc || document.getElementById('maboutx')) return;
+  setTimeout(() => { const mc = document.getElementById('mcards'); if (!mc || document.getElementById('maboutx') || !document.body.classList.contains('mob')) return;   // 16.12: лише на телефоні
     const m = document.createElement('div'); m.id = 'maboutx';
     m.setAttribute('role', 'dialog'); m.setAttribute('aria-hidden', 'true');
     const cx = document.querySelector('#cpanel .x');
@@ -1878,7 +1878,8 @@ layout(); requestAnimationFrame(frame);
       const loop = now => {
         const r = fig.getBoundingClientRect();
         if (Math.abs(r.width - lastW) > 1) { lastW = r.width; build(); }
-        if (r.width && r.bottom > 0 && r.top < innerHeight) draw(still ? 0 : now / 1000);
+        const hostM = fig.closest('#maboutx');   // 16.12: прихована панель About (телефон) — не малювати, поки вона закрита (інакше гальмує головну)
+        if (r.width && r.bottom > 0 && r.top < innerHeight && (!hostM || hostM.classList.contains('on'))) draw(still ? 0 : now / 1000);
         requestAnimationFrame(loop);
       };
       requestAnimationFrame(loop);
@@ -1945,8 +1946,9 @@ layout(); requestAnimationFrame(frame);
   let last = performance.now();
   function frame(t) {
     const dt = Math.min(0.033, (t - last) / 1000); last = t;
+    if (!document.body.classList.contains('play')) { cv.dataset.on = ''; running = false; return; }   // 16.12: поза режимом Play — повністю зупинено
     requestAnimationFrame(frame);
-    if (!ready || !document.body.classList.contains('play')) { cv.dataset.on = ''; return; }
+    if (!ready) return;
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
     const sz = STEP * K, sp = Math.hypot(pvx, pvy), hit = sp > 30, R = 220 * K, PK = K / 0.75;   // радіус і сила — від масштабу макета    // б'є лише рух, а не стояча мишка
     pvx *= 0.9; pvy *= 0.9;
@@ -1995,9 +1997,12 @@ layout(); requestAnimationFrame(frame);
       const w = s.s * (0.6 + 0.4 * k) * DPR; cx.fillRect(s.x * DPR - w / 2, s.y * DPR - w / 2, w, w); }
     cx.globalAlpha = 1; cv.dataset.on = '1';
   }
-  requestAnimationFrame(frame);
-
-  src = new Image(); src.onload = sample; src.src = window.BIRD_SRC || 'jackdaw.webp';
+  // 16.12 (Галя): галка нічого не робить, доки не ввімкнули «Play with the field» — картинка готується лише при першому вході в режим
+  let running = false;
+  const wake = () => { if (!document.body.classList.contains('play') || running) return;
+    if (!src) { src = new Image(); src.onload = sample; src.src = window.BIRD_SRC || 'jackdaw.webp'; }
+    running = true; last = performance.now(); requestAnimationFrame(frame); };
+  new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class'] }); wake();
 })();
 </script>
 </body>
