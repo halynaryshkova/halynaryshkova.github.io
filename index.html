@@ -1891,6 +1891,37 @@ layout(); requestAnimationFrame(frame);
 })();
 </script>
 
+<!-- 16.12 (Галя): на головній — та сама кнопка-стрілка, що в кейсах: ↓ до About, ↑ нагору (і клавіші ↓ ↑ PageDown PageUp). Лише на комп'ютері, після інтро, не в режимі Play. -->
+<style>
+  #hsecnav { position: fixed; right: 16px; bottom: 56px; z-index: 20; display: none; flex-direction: column; gap: 8px; }
+  html.jdscroll #hsecnav { display: flex; }
+  #hsecnav button { position: relative; width: 44px; height: 44px; border-radius: 50%; font: 400 18px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; color: #D6DEEC;
+    background: rgba(13,22,38,.85); border: 1px solid #24324a; cursor: pointer; opacity: .7; transition: opacity .3s, transform .3s, border-color .2s, visibility .3s; }
+  #hsecnav button:hover, #hsecnav button:focus-visible { opacity: 1; border-color: #FF5224; outline: 0; }
+  #hsecnav button.off { opacity: 0; visibility: hidden; transform: scale(.8); }
+  #hsecnav .tip { position: absolute; right: 56px; top: 50%; transform: translate(6px, -50%); white-space: nowrap;
+    font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .03em; color: #D6DEEC; padding: 9px 12px; border-radius: 4px;
+    background: rgba(13,22,38,.9); border: 1px solid #24324a; opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; }
+  @media (hover: hover) { #hsecnav button:hover .tip { opacity: 1; transform: translate(0, -50%); } }
+  html[lang="en"] #hsecnav [data-l="de"], html[lang="de"] #hsecnav [data-l="en"] { display: none; }
+</style>
+<div id="hsecnav"><button id="hnvup" type="button" aria-label="Back to top"><span class="ar">↑</span><span class="tip"><span data-l="en">Back to top</span><span data-l="de">Nach oben</span></span></button><button id="hnvdn" type="button" aria-label="About"><span class="ar">↓</span><span class="tip"><span data-l="en">About</span><span data-l="de">Über mich</span></span></button></div>
+<script>
+(() => {
+  const root = document.documentElement, up = document.getElementById('hnvup'), dn = document.getElementById('hnvdn');
+  const on = () => root.classList.contains('jdscroll') && !document.body.classList.contains('play') && !document.body.classList.contains('mob');
+  const toAbout = () => scrollTo({ top: innerHeight, behavior: 'smooth' }), toTop = () => scrollTo({ top: 0, behavior: 'smooth' });
+  const upd = () => { const atAbout = scrollY > innerHeight * 0.5; up.classList.toggle('off', !atAbout); dn.classList.toggle('off', atAbout); };
+  dn.onclick = () => { toAbout(); dn.blur(); }; up.onclick = () => { toTop(); up.blur(); };
+  addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+  addEventListener('keydown', e => {
+    if (!on() || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (document.querySelector('#cpanel.on') || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return;
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); toAbout(); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); toTop(); }
+  });
+})();
+</script>
 <!-- 16.12 ЕКСПЕРИМЕНТ (лише site-bird.html): у режимі «Play with the field» на полі — приглушена галка з квадратиків.
      Курсор її розбуцує, квадратики розлітаються й обертаються, потім пружно збираються на місце. Робочий сайт не чіпає. -->
 <canvas id="pbird" style="position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease"></canvas>
