@@ -249,6 +249,10 @@
   .phone .hb.over { position: absolute; left: 0; right: 0; bottom: 0; background: none; z-index: 3; }
   .phone .home { position: absolute; left: 50%; bottom: 2.1cqw; width: 34.4cqw; height: 1.3cqw; margin-left: -17.2cqw; border-radius: 99px; background: rgba(0,0,0,.85); z-index: 3; }
   .phone .home.dark { background: rgba(255,255,255,.9); }
+  /* 16.12 (Галя): splash такої ж висоти, як інші екрани (статус-бар 12.05 + екран 216.4 + низ 6.2 = 234.65 cqw); Welcome — на місці справжнього екрана */
+  .phone > .scr > .splash { aspect-ratio: auto; height: 234.65cqw; }
+  .phone > .scr > .splash .welcome { top: 12.05cqw; bottom: auto; height: 216.4cqw; }
+  .phone > .scr > .splash .logo { top: 41.3%; }
 </style>
 </head>
 <body>
