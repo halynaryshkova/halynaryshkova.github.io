@@ -623,7 +623,9 @@ void main(){
   @media (hover: none) { #cpanel .ic-cp { opacity: .8; transform: translate(0, -60%); } }  @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
   /* 16.12 (Галя): посилання на Impressum — внизу панелі контактів (вона є на всіх сторінках) */
   #cpanel .imp { position: absolute; left: 64px; bottom: 32px; font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; text-decoration: none; transition: color .3s; }
-  #cpanel .imp:hover, #cpanel .imp:focus-visible { color: #FF5224; }
+  #cpanel .imp { display: flex; gap: 24px; }   /* 16.12: Impressum + Datenschutz поруч */
+  #cpanel .imp a { color: inherit; text-decoration: none; transition: color .3s; }
+  #cpanel .imp a:hover, #cpanel .imp a:focus-visible { color: #FF5224; }
   @media (max-width: 600px) { #cpanel .imp { left: 28px; } }
 </style>
 <div id="cpanel" aria-hidden="true">
@@ -643,7 +645,7 @@ void main(){
       <div class="lab" data-c="call">Book a call</div>
       <a class="big" id="cp-call-a" target="_blank" rel="noopener"><span data-c="callt">20 min, Google Meet</span> ↗</a>
     </div>
-    <a class="imp" href="impressum.html">Impressum</a>
+    <span class="imp"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></span>
   </div>
 </div>
 <script>

@@ -1510,7 +1510,9 @@ layout(); requestAnimationFrame(frame);
   @media (hover: none) { #cpanel .ic-cp { opacity: .8; transform: translate(0, -60%); } }  @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
   /* 16.12 (Галя): посилання на Impressum — внизу панелі контактів (вона є на всіх сторінках) */
   #cpanel .imp { position: absolute; left: 64px; bottom: 32px; font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; text-decoration: none; transition: color .3s; }
-  #cpanel .imp:hover, #cpanel .imp:focus-visible { color: #FF5224; }
+  #cpanel .imp { display: flex; gap: 24px; }   /* 16.12: Impressum + Datenschutz поруч */
+  #cpanel .imp a { color: inherit; text-decoration: none; transition: color .3s; }
+  #cpanel .imp a:hover, #cpanel .imp a:focus-visible { color: #FF5224; }
   @media (max-width: 600px) { #cpanel .imp { left: 28px; } }
 </style>
 <div id="cpanel" aria-hidden="true">
@@ -1530,7 +1532,7 @@ layout(); requestAnimationFrame(frame);
       <div class="lab" data-c="call">Book a call</div>
       <a class="big" id="cp-call-a" target="_blank" rel="noopener"><span data-c="callt">20 min, Google Meet</span> ↗</a>
     </div>
-    <a class="imp" href="impressum.html">Impressum</a>
+    <span class="imp"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></span>
   </div>
 </div>
 <script>
@@ -1874,5 +1876,115 @@ layout(); requestAnimationFrame(frame);
 })();
 </script>
 
+<!-- 16.12 ЕКСПЕРИМЕНТ (лише site-bird.html): у режимі «Play with the field» на полі — приглушена галка з квадратиків.
+     Курсор її розбуцує, квадратики розлітаються й обертаються, потім пружно збираються на місце. Робочий сайт не чіпає. -->
+<canvas id="pbird" style="position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease"></canvas>
+<style> body.play #pbird { opacity: 1 !important; } body.mob #pbird { display: none; } </style>
+<script>
+(() => {
+  const cv = document.getElementById('pbird'), cx = cv.getContext('2d');
+  const STEP = 9;            // клітинка в пікселях макета 1920×1080
+  let cells = [], K = 1, OX = 0, OY = 0, DPR = 1, ready = false, src = null;
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  function sample() {
+    const W = 1920, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); g.drawImage(src, 0, 0, W, H);
+    const d = g.getImageData(0, 0, W, H).data; cells = [];
+    // силует — той самий контур птаха, що в інтро (BIRD_POLY): яскравістю тло від птаха не відділити
+    const mc = document.createElement('canvas'); mc.width = W; mc.height = H; const mg = mc.getContext('2d');
+    mg.fillStyle = '#fff'; mg.beginPath(); (window.BIRD_POLY || BIRD_POLY).forEach(([a, b], i) => i ? mg.lineTo(a, b) : mg.moveTo(a, b)); mg.closePath(); mg.fill();
+    const md = mg.getImageData(0, 0, W, H).data;
+    for (let y = 0; y < H; y += STEP) for (let x = 0; x < W; x += STEP) {
+      let r = 0, gg = 0, b = 0, n = 0;
+      for (let j = 0; j < STEP; j += 3) for (let i = 0; i < STEP; i += 3) { const k = ((y + j) * W + x + i) * 4; r += d[k]; gg += d[k + 1]; b += d[k + 2]; n++; }
+      r /= n; gg /= n; b /= n;
+      const lum = 0.3 * r + 0.55 * gg + 0.15 * b;          // фото дуже темне: птах ≈ 6…60
+      const ci = ((y + (STEP >> 1)) * W + x + (STEP >> 1)) * 4; if (md[ci] < 128) continue;   // поза силуетом — не беремо
+      const a = 0.4 + 0.6 * sm(6, 34, lum);                  // темний тулуб теж є, лише тихіший
+      // приглушити: менше насиченості, темніше, з відтінком тла
+      const m = (r + gg + b) / 3, de = 0.45;
+      let R2 = (r * (1 - de) + m * de), G2 = (gg * (1 - de) + m * de), B2 = (b * (1 - de) + m * de);
+      const br = 2.4;                                        // фото темне — трохи підняти, але лишити тихим
+      R2 = Math.min(255, R2 * br * 0.85 + 6); G2 = Math.min(255, G2 * br * 0.9 + 10); B2 = Math.min(255, B2 * br + 18);
+      cells.push({ hx: x + STEP / 2, hy: y + STEP / 2, col: 'rgb(' + (R2 | 0) + ',' + (G2 | 0) + ',' + (B2 | 0) + ')', a: a * 0.8,
+        dx: 0, dy: 0, vx: 0, vy: 0, ang: 0, va: 0, s: 0.72 + Math.random() * 0.16, wait: 0, k: 0.55 + Math.random() * 0.6 });   // v7: трохи швидше назад (між v3 і v4)   // v4: повертаються повільно (Галя: «занадто швидко назад»)
+    }
+    ready = true;
+  }
+  function fit() {
+    DPR = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * DPR; cv.height = innerHeight * DPR;
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    const f = (typeof jdFit === 'function') ? jdFit(innerWidth, innerHeight) : { K: Math.min(innerWidth / 1920, innerHeight / 1080), OX: 0, OY: 0 };
+    K = f.K; OX = f.OX; OY = f.OY;
+  }
+  addEventListener('resize', fit); fit();
+
+  // курсор: позиція й швидкість
+  let px = -1e4, py = -1e4, pvx = 0, pvy = 0, lt = performance.now();
+  addEventListener('pointermove', e => { const t = performance.now(), dt = Math.max(8, t - lt) / 1000;
+    pvx = pvx * 0.5 + 0.5 * (e.clientX - px) / dt; pvy = pvy * 0.5 + 0.5 * (e.clientY - py) / dt;
+    if (px < -1e3) { pvx = pvy = 0; } px = e.clientX; py = e.clientY; lt = t; }, { passive: true });
+  addEventListener('pointerleave', () => { px = py = -1e4; });
+
+  const sparks = [];   // v6
+  let last = performance.now();
+  function frame(t) {
+    const dt = Math.min(0.033, (t - last) / 1000); last = t;
+    requestAnimationFrame(frame);
+    if (!ready || !document.body.classList.contains('play')) { cv.dataset.on = ''; return; }
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, cv.width, cv.height);
+    const sz = STEP * K, sp = Math.hypot(pvx, pvy), hit = sp > 30, R = 220 * K, PK = K / 0.75;   // радіус і сила — від масштабу макета    // б'є лише рух, а не стояча мишка
+    pvx *= 0.9; pvy *= 0.9;
+    for (const c of cells) {
+      const sx = OX + c.hx * K + c.dx, sy = OY + c.hy * K + c.dy;
+      // v5 «грейдер»: навколо курсора — дуга-лопата радіуса Rp. Кубики в ній не пропускаються під курсором,
+      // а виштовхуються за дугу (сильніше спереду, куди рухається курсор) і розлітаються вразнобій.
+      { const ex = sx - px, ey = sy - py, d2 = ex * ex + ey * ey, Rp = 64 * PK;
+        if (d2 < Rp * Rp) { const d = Math.sqrt(d2) || 1, nx = ex / d, ny = ey / d;
+          const mv = sp > 1 ? (nx * pvx + ny * pvy) / sp : 0;                        // 1 — кубик прямо перед курсором
+          const front = Math.max(0, mv) * Math.min(sp, 3000);
+          const a = Math.atan2(ny, nx) + (Math.random() - 0.5) * Math.PI * 0.9;      // від дуги ± ~80°
+          const kick = ((Rp - d) * 16 + 140 * PK * Math.random() + front * (0.35 + Math.random() * 0.5));
+          c.vx += Math.cos(a) * kick * dt * 12; c.vy += Math.sin(a) * kick * dt * 12;
+          if (d < Rp * 0.7) { c.dx += nx * (Rp * 0.7 - d) * 0.5; c.dy += ny * (Rp * 0.7 - d) * 0.5; }   // під курсором не лишаються
+          c.va += (Math.random() - 0.5) * 6; c.wait = Math.max(c.wait, 1.0 + Math.random() * 1.8);
+          // v6: помаранчеві іскорки — зрідка вилітають з кубиків, які зачепила лопата
+          if (sparks.length < 110 && Math.random() < 0.05 + Math.min(sp, 2500) / 2500 * 0.12) sparks.push({ x: sx, y: sy,
+            vx: Math.cos(a) * (60 + Math.random() * 220) * PK + pvx * 0.15, vy: Math.sin(a) * (60 + Math.random() * 220) * PK + pvy * 0.15 - 30 * PK,
+            life: 0, max: 0.9 + Math.random() * 1.3, s: Math.max(2, (2.6 + Math.random() * 2.4) * PK), ph: Math.random() * 6 }); } }
+      // v2: розліт хаотичний, як кубики тла — кожен у свій випадковий бік і з власною силою;
+      // кубик, що вже летить, повторно не підхоплюється (інакше курсор «згрібає» їх віялом)
+      if (hit && c.wait <= 0.15) { const ex = sx - px, ey = sy - py, d2 = ex * ex + ey * ey;
+        if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = 0.35 + 0.65 * (1 - d / R);
+          const a0 = Math.atan2(ey, ex), a = a0 + (Math.random() - 0.5) * Math.PI * 1.6;   // від курсора ± до 144°
+          const push = (380 + Math.min(sp, 3000) * 0.45) * f * PK * (0.4 + Math.random() * 1.3);   // v3: удар у ~3 рази сильніший
+          const cap = Math.min(1, 2500 / sp), drag = Math.random() * 0.12;                   // курсор лише трохи тягне за собою
+          c.vx += Math.cos(a) * push + pvx * cap * drag * f; c.vy += Math.sin(a) * push + pvy * cap * drag * f;
+          c.va += (Math.random() - 0.5) * 30 * f; c.wait = 1.0 + Math.random() * 1.8; } }   // v4: довше «висять» у повітрі, повертаються вразнобій
+      if (c.wait > 0) { c.wait -= dt; c.vx *= Math.pow(0.45, dt); c.vy *= Math.pow(0.45, dt); }   // v3: менше «води» — гальмують слабше   // ще летить, гальмує
+      else { const k = c.k, damp = 2 * Math.sqrt(k) * 0.85;                                     // пружно повертається
+        c.vx += (-k * c.dx - damp * c.vx) * dt; c.vy += (-k * c.dy - damp * c.vy) * dt; }
+      c.dx += c.vx * dt; c.dy += c.vy * dt;
+      c.va *= Math.pow(0.3, dt); c.ang += c.va * dt; if (c.wait <= 0) c.ang *= Math.pow(0.12, dt);
+      const moving = Math.abs(c.dx) + Math.abs(c.dy) > 0.5;
+      cx.globalAlpha = c.a * (moving ? 1 : 0.92); cx.fillStyle = c.col;
+      const w = sz * c.s * DPR, X = (OX + c.hx * K + c.dx) * DPR, Y = (OY + c.hy * K + c.dy) * DPR;
+      if (Math.abs(c.ang) > 0.02) { cx.setTransform(Math.cos(c.ang), Math.sin(c.ang), -Math.sin(c.ang), Math.cos(c.ang), X, Y); cx.fillRect(-w / 2, -w / 2, w, w); cx.setTransform(1, 0, 0, 1, 0, 0); }
+      else cx.fillRect(X - w / 2, Y - w / 2, w, w);
+    }
+    // v6: іскри — летять, гальмують, мерехтять і тліють
+    for (let i = sparks.length - 1; i >= 0; i--) { const s = sparks[i]; s.life += dt; if (s.life > s.max) { sparks.splice(i, 1); continue; }
+      s.vx *= Math.pow(0.25, dt); s.vy = s.vy * Math.pow(0.25, dt) + 25 * PK * dt; s.x += s.vx * dt; s.y += s.vy * dt;
+      const k = 1 - s.life / s.max, fl = 0.55 + 0.45 * Math.sin(t / 45 + s.ph * 7);
+      cx.globalAlpha = Math.max(0, k * fl); cx.fillStyle = k > 0.6 ? '#FF8A55' : '#FF5224';
+      const w = s.s * (0.6 + 0.4 * k) * DPR; cx.fillRect(s.x * DPR - w / 2, s.y * DPR - w / 2, w, w); }
+    cx.globalAlpha = 1; cv.dataset.on = '1';
+  }
+  requestAnimationFrame(frame);
+
+  src = new Image(); src.onload = sample; src.src = window.BIRD_SRC || 'jackdaw.webp';
+})();
+</script>
 </body>
 </html>
