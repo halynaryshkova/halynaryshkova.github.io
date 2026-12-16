@@ -265,7 +265,7 @@
     </div>
   </div>
 
-  <div class="cover rf-cover"><img class="hero-shot" src="case-raumfrei/cover.jpg" alt="Raumfrei: landing page hero"></div>
+  <div class="cover rf-cover"><img class="hero-shot" src="case-raumfrei/hero.jpg" alt="Raumfrei: landing page hero"></div>
 
   <div class="intro">
     <h1>Raumfrei</h1>
@@ -587,6 +587,10 @@ void main(){
   #cpanel .ic-cp b { background: currentColor; } #cpanel .ic-cp b.o { background: transparent; }
   #cpanel #cp-mail:hover .ic-cp, #cpanel #cp-mail:focus-visible .ic-cp { opacity: 1; transform: translate(0, -60%); }
   @media (hover: none) { #cpanel .ic-cp { opacity: .8; transform: translate(0, -60%); } }  @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
+  /* 16.12 (Галя): посилання на Impressum — внизу панелі контактів (вона є на всіх сторінках) */
+  #cpanel .imp { position: absolute; left: 64px; bottom: 32px; font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; text-decoration: none; transition: color .3s; }
+  #cpanel .imp:hover, #cpanel .imp:focus-visible { color: #FF5224; }
+  @media (max-width: 600px) { #cpanel .imp { left: 28px; } }
 </style>
 <div id="cpanel" aria-hidden="true">
   <div class="veil"></div>
@@ -605,6 +609,7 @@ void main(){
       <div class="lab" data-c="call">Book a call</div>
       <a class="big" id="cp-call-a" target="_blank" rel="noopener"><span data-c="callt">20 min, Google Meet</span> ↗</a>
     </div>
+    <a class="imp" href="impressum.html">Impressum</a>
   </div>
 </div>
 <script>
@@ -815,21 +820,26 @@ void main(){
   const show = (i, dir) => { if (!list.length) return; cur = (i + list.length) % list.length; const el = list[cur], src = srcOf(el), seq = ++tok;
     // 16.12 (Галя): екран телефона — цілим на висоту екрана й із заокругленими кутами, як на сторінці (а не довгою смугою)
     const ph = !!el.closest('.phone');
-    const put = () => { im.style.borderRadius = ''; im.onload = () => { const nw = im.naturalWidth, nh = im.naturalHeight; box.classList.toggle('tall', !ph && nh / nw > 1.9 && nw > 700);
-        if (ph) im.style.borderRadius = '10.6% / ' + (10.6 * nw / nh).toFixed(3) + '%'; };
-      box.classList.remove('tall'); im.src = src; im.alt = el.alt || ''; box.scrollTop = 0; };
+    // 16.12 (Галя): телефон відкривається цілим — зі статус-баром 9:41, камерою й лінією «додому» (копія всього .phone, а не лише картинки)
+    const put = () => { box.querySelectorAll('.in > .phone').forEach(n => n.remove()); im.style.display = ''; im.style.borderRadius = ''; box.classList.remove('tall'); box.scrollTop = 0;
+      if (ph) { const p = el.closest('.phone'), c = p.cloneNode(true), k = p.offsetHeight / p.offsetWidth;
+        c.querySelectorAll('.lbx-on').forEach(n => n.classList.remove('lbx-on'));
+        c.style.cssText = 'flex:none;margin:0;width:' + Math.round(Math.min(innerWidth * .9, (innerHeight - 112) / k)) + 'px';
+        im.style.display = 'none'; im.removeAttribute('src'); im.parentNode.appendChild(c); return c; }
+      im.onload = () => { const nw = im.naturalWidth, nh = im.naturalHeight; box.classList.toggle('tall', nh / nw > 1.9 && nw > 700); };
+      im.src = src; im.alt = el.alt || ''; return im; };
     box.querySelectorAll('.lbx-ghost').forEach(g => g.remove());
     if (!dir || !box.classList.contains('open') || matchMedia('(prefers-reduced-motion: reduce)').matches) { im.style.transition = im.style.opacity = im.style.transform = ''; return put(); }
     const pre = new Image(); pre.src = src;
     const go = () => { if (seq !== tok) return;
-      const r = im.getBoundingClientRect(), gh = im.cloneNode(); gh.className = 'lbx-ghost';
+      const was = box.querySelector('.in > .phone') || im, r = was.getBoundingClientRect(), gh = was.cloneNode(true); gh.classList.add('lbx-ghost');
       gh.style.cssText = 'position:fixed;margin:0;max-width:none;max-height:none;z-index:1;pointer-events:none;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px;transition:opacity .6s ease-in-out';
-      box.appendChild(gh); put();
-      im.style.transition = 'none'; im.style.opacity = '0'; im.style.transform = ''; im.getBoundingClientRect();
-      im.style.transition = 'opacity .6s ease-in-out'; im.style.opacity = ''; im.style.transform = '';
+      box.appendChild(gh); const nu = put();
+      nu.style.transition = 'none'; nu.style.opacity = '0'; nu.getBoundingClientRect();
+      nu.style.transition = 'opacity .6s ease-in-out'; nu.style.opacity = '';
       gh.style.opacity = '0'; setTimeout(() => gh.remove(), 700); };
     if (pre.decode) pre.decode().then(go, go); else if (pre.complete) go(); else pre.onload = pre.onerror = go; };  const open = el => { collect(); lastFocus = document.activeElement; show(list.indexOf(el)); box.classList.add('open'); document.documentElement.style.overflow = 'hidden'; box.querySelector('.x').focus({ preventScroll: true }); };
-  const close = () => { box.classList.remove('open'); document.documentElement.style.overflow = ''; im.removeAttribute('src'); if (lastFocus) lastFocus.focus({ preventScroll: true }); };
+  const close = () => { box.querySelectorAll('.in > .phone, .lbx-ghost').forEach(n => n.remove()); im.style.display = ''; box.classList.remove('open'); document.documentElement.style.overflow = ''; im.removeAttribute('src'); if (lastFocus) lastFocus.focus({ preventScroll: true }); };
   document.addEventListener('click', e => { const el = e.target.closest(SEL); if (el && !el.closest('#lbx')) { e.preventDefault(); open(el); } });
   box.addEventListener('click', e => { if (e.target.closest('.pv')) return show(cur - 1, -1); if (e.target.closest('.nx')) return show(cur + 1, 1); close(); });
   addEventListener('keydown', e => { if (!box.classList.contains('open')) return;

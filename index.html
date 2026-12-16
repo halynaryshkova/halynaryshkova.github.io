@@ -45,6 +45,8 @@
   #hero .case .cover img, body.mob .mcase .cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; }   /* 14.12: обкладинка Raumfrei — hero лендингу */
   #hero a.case { color: inherit; text-decoration: none; cursor: pointer; pointer-events: auto; }
   #hero a.case .cover { transition: transform .4s ease; }
+  /* 16.12 (Галя): прев'ю з Figma («Кадрування прев'ю 16:10») — поверх анімованої обкладинки Immotion (canvas лишився під ним) */
+  #hero .case .cover img.prev, body.mob .mcase .cover img.prev { position: absolute; inset: 0; }
   #hero a.case:hover .cover { transform: translateY(-4px); }
   #hero a.case:hover .cap b { color: #FF5224; }
   #langs-old { position: fixed; right: 150px; top: 14px; z-index: 5; display: flex; gap: 2px; font: 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; opacity: .5; transition: opacity .3s; }
@@ -144,9 +146,9 @@
 <div id="hero">
   <svg class="name fade" viewBox="0 0 1920 1080"><g id="nameG" fill="#FF5224"></g></svg>
   <div class="role fade" data-t="role">UX/UI Designer</div>
-  <a class="case fade" href="case-immotion.html" style="left:72px"><div class="cover"><canvas id="cov1"></canvas></div><div class="cap"><b>Immotion</b><span data-t="c1">B2B · PropTech</span></div></a>
-  <a class="case fade" href="case-raumfrei.html" style="left:648px"><div class="cover"><img src="case-raumfrei/cover-card.jpg" alt=""></div><div class="cap"><b>Raumfrei</b><span data-t="c2">B2C · PropTech</span></div></a>
-  <a class="case fade" href="case-vivere.html" style="left:1224px"><div class="cover"><img src="case-vivere/cover-card.jpg" alt=""></div><div class="cap"><b>Vivere</b><span data-t="c3">B2C · Healthcare</span></div></a>
+  <a class="case fade" href="case-immotion.html" style="left:72px"><div class="cover"><canvas id="cov1"></canvas><img class="prev" src="case-immotion/card.jpg" alt=""></div><div class="cap"><b>Immotion</b><span data-t="c1">B2B · PropTech</span></div></a>
+  <a class="case fade" href="case-raumfrei.html" style="left:648px"><div class="cover"><img src="case-raumfrei/card.jpg" alt=""></div><div class="cap"><b>Raumfrei</b><span data-t="c2">B2C · PropTech</span></div></a>
+  <a class="case fade" href="case-vivere.html" style="left:1224px"><div class="cover"><img src="case-vivere/card.jpg" alt=""></div><div class="cap"><b>Vivere</b><span data-t="c3">B2C · Healthcare</span></div></a>
 </div>
 <script>
 // 13.12: мови EN/DE, як у кейсі: ?lang → localStorage jd-lang → мова браузера (de) → en
@@ -1506,6 +1508,10 @@ layout(); requestAnimationFrame(frame);
   #cpanel .ic-cp b { background: currentColor; } #cpanel .ic-cp b.o { background: transparent; }
   #cpanel #cp-mail:hover .ic-cp, #cpanel #cp-mail:focus-visible .ic-cp { opacity: 1; transform: translate(0, -60%); }
   @media (hover: none) { #cpanel .ic-cp { opacity: .8; transform: translate(0, -60%); } }  @media (max-width: 600px) { #cpanel .box { padding: 0 28px; } #cpanel .big { font-size: 24px; } }
+  /* 16.12 (Галя): посилання на Impressum — внизу панелі контактів (вона є на всіх сторінках) */
+  #cpanel .imp { position: absolute; left: 64px; bottom: 32px; font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; text-decoration: none; transition: color .3s; }
+  #cpanel .imp:hover, #cpanel .imp:focus-visible { color: #FF5224; }
+  @media (max-width: 600px) { #cpanel .imp { left: 28px; } }
 </style>
 <div id="cpanel" aria-hidden="true">
   <div class="veil"></div>
@@ -1524,6 +1530,7 @@ layout(); requestAnimationFrame(frame);
       <div class="lab" data-c="call">Book a call</div>
       <a class="big" id="cp-call-a" target="_blank" rel="noopener"><span data-c="callt">20 min, Google Meet</span> ↗</a>
     </div>
+    <a class="imp" href="impressum.html">Impressum</a>
   </div>
 </div>
 <script>
