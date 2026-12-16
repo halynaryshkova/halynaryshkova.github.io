@@ -305,7 +305,6 @@
       <p style="max-width:760px" data-l="en">The landing page speaks to tenants and landlords separately, each with its own path. The character comes from an italic serif over a warm interior photo. The numbers on the page are illustrative. Raumfrei is a concept.</p>
       <p style="max-width:760px" data-l="de">Die Landingpage spricht Mietende und Vermietende getrennt an, jede Gruppe mit eigenem Weg. Den Charakter geben eine kursive Serifenschrift und ein warmes Interieurfoto. Die Zahlen auf der Seite sind Beispielwerte. Raumfrei ist ein Konzept.</p>
       <div class="lp"><img data-src="case-raumfrei/landing.jpg" class="lp-img" alt="Raumfrei landing page, full length"></div>
-      <div class="lp-hint"><span data-l="en">Scroll inside the page ↓</span><span data-l="de">Innerhalb der Seite scrollen ↓</span></div>
     </div>
   </section>
 
@@ -814,7 +813,10 @@ void main(){
   // а знімок старої (копія поверх) одночасно тане
   let tok = 0;
   const show = (i, dir) => { if (!list.length) return; cur = (i + list.length) % list.length; const el = list[cur], src = srcOf(el), seq = ++tok;
-    const put = () => { im.onload = () => box.classList.toggle('tall', im.naturalHeight / im.naturalWidth > 1.9 && im.naturalWidth > 700);
+    // 16.12 (Галя): екран телефона — цілим на висоту екрана й із заокругленими кутами, як на сторінці (а не довгою смугою)
+    const ph = !!el.closest('.phone');
+    const put = () => { im.style.borderRadius = ''; im.onload = () => { const nw = im.naturalWidth, nh = im.naturalHeight; box.classList.toggle('tall', !ph && nh / nw > 1.9 && nw > 700);
+        if (ph) im.style.borderRadius = '10.6% / ' + (10.6 * nw / nh).toFixed(3) + '%'; };
       box.classList.remove('tall'); im.src = src; im.alt = el.alt || ''; box.scrollTop = 0; };
     box.querySelectorAll('.lbx-ghost').forEach(g => g.remove());
     if (!dir || !box.classList.contains('open') || matchMedia('(prefers-reduced-motion: reduce)').matches) { im.style.transition = im.style.opacity = im.style.transform = ''; return put(); }

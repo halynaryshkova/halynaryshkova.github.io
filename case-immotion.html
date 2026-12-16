@@ -811,7 +811,10 @@ void main(){
   // а знімок старої (копія поверх) одночасно тане
   let tok = 0;
   const show = (i, dir) => { if (!list.length) return; cur = (i + list.length) % list.length; const el = list[cur], src = srcOf(el), seq = ++tok;
-    const put = () => { im.onload = () => box.classList.toggle('tall', im.naturalHeight / im.naturalWidth > 1.9 && im.naturalWidth > 700);
+    // 16.12 (Галя): екран телефона — цілим на висоту екрана й із заокругленими кутами, як на сторінці (а не довгою смугою)
+    const ph = !!el.closest('.phone');
+    const put = () => { im.style.borderRadius = ''; im.onload = () => { const nw = im.naturalWidth, nh = im.naturalHeight; box.classList.toggle('tall', !ph && nh / nw > 1.9 && nw > 700);
+        if (ph) im.style.borderRadius = '10.6% / ' + (10.6 * nw / nh).toFixed(3) + '%'; };
       box.classList.remove('tall'); im.src = src; im.alt = el.alt || ''; box.scrollTop = 0; };
     box.querySelectorAll('.lbx-ghost').forEach(g => g.remove());
     if (!dir || !box.classList.contains('open') || matchMedia('(prefers-reduced-motion: reduce)').matches) { im.style.transition = im.style.opacity = im.style.transform = ''; return put(); }
@@ -849,22 +852,37 @@ void main(){
 <!-- 16.12 (Галя): «випливання» на прокрутці.
      Immotion: збільшений фрагмент (.zoom) спершу лежить точно на своєму місці на скріні, потім плавно випливає й збільшується до свого місця.
      Vivere «було → стало»: «стало» виходить з-під «було», більшає й лягає праворуч, трохи наїжджаючи на нього; «було» тьмяніє.
-     Пари різні: перша — «стало» нижче, друга — вище. Лише на широкому екрані; без анімації, якщо її вимкнено в системі. -->
+     «Стало» пливе просто зліва направо, на одній осі з «було». На телефоні «стало» виходить з-під «було» вниз і стає на всю ширину. Без анімації, якщо її вимкнено в системі. -->
 <style>
+  /* спільне: «було» тьмяніє, «стало» пливе */
+  .pair figure:not(.after) .shot, .logos figure:not(.after) .lg { transition: filter .9s; }
+  .pair.go figure:not(.after) .shot, .logos.go figure:not(.after) .lg { filter: brightness(.6) saturate(.6); }
+  .rv-pre { opacity: 0; }
+  .rv-fx { transition: transform 1.8s cubic-bezier(.45,.05,.25,1), opacity .5s ease; }
   @media (min-width: 900px) {
-    .pair { grid-template-columns: 46% 1fr; gap: 0; align-items: start; }
-    .pair .after { position: relative; z-index: 2; margin: 72px 0 0 -7%; }
-    .pair.up .after { margin-top: 0; } .pair.up figure:not(.after) { margin-top: 72px; }
+    .pair { grid-template-columns: 46% 1fr; gap: 0; align-items: center; }   /* 16.12: обидві на одній осі — рух просто зліва направо */
+    .pair .after { position: relative; z-index: 2; margin: 0 0 0 -7%; }
     .pair .after .shot { box-shadow: 0 30px 90px rgba(0,0,0,.5); }
-    .pair figure:not(.after) .shot { transition: filter .9s; }
-    .pair.go figure:not(.after) .shot { filter: brightness(.6) saturate(.6); }
-    .rv-pre { opacity: 0; }
-    .rv-fx { transition: transform 1.8s cubic-bezier(.45,.05,.25,1), opacity .5s ease; }
+    /* логотип: те саме «було → стало» */
+    .logos { grid-template-columns: 46% 1fr; gap: 0; align-items: center; }
+    .logos .after { position: relative; z-index: 2; margin-left: -7%; }
+    .logos .after .lg { box-shadow: 0 30px 90px rgba(0,0,0,.5); }
+  }
+  /* 16.12 (Галя): телефон — «було» вужче, з відступами по боках; «стало» під ним на всю ширину екрана, від краю до краю */
+  @media (max-width: 899px) {
+    .pair, .logos { gap: 20px; }
+    .pair figure:not(.after), .logos figure:not(.after) { margin: 0 8%; }
+    .pair .after, .logos .after { position: relative; z-index: 2; margin-left: calc(-1 * var(--m)); margin-right: calc(-1 * var(--m)); }
+    .pair .after figcaption, .logos .after figcaption { padding: 0 var(--m); }
+    .pair .after .shot, .logos .after .lg { border-radius: 0; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+    /* «стало» наїжджає на нижню частину «було» (як на комп'ютері — на край), підпис «After» — під картинкою */
+    .pair .after, .logos .after { margin-top: -22vw; display: flex; flex-direction: column-reverse; }
+    .pair .after figcaption, .logos .after figcaption { margin: 12px 0 0; }
   }
 </style>
 <script>
 (() => {
-  if (innerWidth < 900 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const loaded = img => new Promise(r => { if (img && img.complete && img.naturalWidth) return r();
     if (!img) return r(); img.addEventListener('load', r, { once: true }); setTimeout(r, 2500); });
   // FLIP: елемент стартує з прямокутника from і пливе на своє місце
@@ -876,18 +894,18 @@ void main(){
     requestAnimationFrame(() => requestAnimationFrame(() => { el.style.opacity = ''; el.style.transform = ''; })); };
   const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; io.unobserve(e.target); e.target._rv(); }), { threshold: .4 });
 
-  document.querySelectorAll('.stage .zoom[data-crop]').forEach(z => {
+  if (innerWidth >= 900) document.querySelectorAll('.stage .zoom[data-crop]').forEach(z => {   // фрагменти Immotion — лише на широкому екрані
     const st = z.closest('.stage'), img = st.querySelector('img.shot'); z.classList.add('rv-pre');
     st._rv = async () => { await loaded(img); await new Promise(r => setTimeout(r, 250));
       const c = z.dataset.crop.split(',').map(Number), ir = img.getBoundingClientRect(), k = ir.width / 1440;   // координати обрізки — у пікселях макета 1440 px, як у скрипті .zoom
       fly(z, { left: ir.left + c[0] * k, top: ir.top + c[1] * k, width: c[2] * k }, '1'); };   // видно одразу: шматок відділяється від свого місця
     io.observe(st); });
 
-  document.querySelectorAll('.pair').forEach((p, i) => {
-    if (i % 2) p.classList.add('up');
+  document.querySelectorAll('.pair, .logos').forEach((p, i) => {
     const a = p.querySelector('.after'), b = p.querySelector('figure:not(.after)'); if (!a || !b) return; a.classList.add('rv-pre');
     p._rv = async () => { await loaded(a.querySelector('img')); await loaded(b.querySelector('img'));
-      p.classList.add('go'); fly(a, b.getBoundingClientRect()); };
+      p.classList.add('go'); const br = b.getBoundingClientRect(), ar = a.getBoundingClientRect(), k = br.width / ar.width;
+      fly(a, { left: br.left, top: br.top + (br.height - ar.height * k) / 2, width: br.width }); };   // старт по центру «було» — рух рівно по горизонталі
     io.observe(p); });
 })();
 </script>
