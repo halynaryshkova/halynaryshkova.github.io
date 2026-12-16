@@ -244,6 +244,26 @@
   .stage, .rf-cover, .vv-cover { isolation: isolate; }
   /* 14.12: колір фону трохи тихіший (−20 % насиченості), лише тло */
   .stage::before, .rf-cover::before, .vv-cover::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #808080; mix-blend-mode: saturation; opacity: .2; pointer-events: none; }
+  /* 16.12 (Галя): UI-кіт — три аркуші поруч на одній широкій сітчастій підкладці (на телефоні — один за одним).
+     Клік: аркуш випливає зі свого місця в центр і збільшується; високий аркуш ведеш мишкою вгору-вниз (і коліщатком). */
+  .kitflow { margin-top: 40px; position: relative; border-radius: 6px; overflow: hidden; padding: 64px 48px 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; align-items: start; }
+  .kitflow figure { margin: 0; position: relative; z-index: 1; }
+  .kitflow figcaption { margin-bottom: 14px; font: 400 13px var(--f-mono); letter-spacing: .04em; color: rgba(13,40,90,.62); }
+  /* 16.12 (Галя): три картки однакової висоти — аркуш лежить зверху на картці кольору фону аркуша висотою найвищого (type-2), без обрізання */
+  .kitflow .sh { aspect-ratio: 1706 / 2969; background: #F7F8FC; border-radius: 6px; overflow: hidden; box-shadow: 0 24px 70px rgba(10,40,90,.28); }
+  .kitflow img { display: block; width: 100%; height: auto; background: #F7F8FC; }   /* фон аркушів — #F7F8FC, не білий: тоді шва немає */
+  /* перший рядок на кожному аркуші — на одній висоті: у файлах він починається з 80 / 50 / 30 px (ширина 1706) → зсуваємо 2-й на 30, 3-й на 50 */
+  .kitflow .sh { aspect-ratio: 1706 / 2999; }
+  .kitflow figure:nth-of-type(2) .sh { padding-top: calc(100% * 30 / 1706); }
+  .kitflow figure:nth-of-type(3) .sh { padding-top: calc(100% * 50 / 1706); }
+  @media (max-width: 900px) { .kitflow .sh { aspect-ratio: auto; } }
+  @media (max-width: 900px) { .kitflow { grid-template-columns: 1fr; padding: 40px 20px 24px; gap: 28px; margin-left: calc(-1 * var(--m)); margin-right: calc(-1 * var(--m)); border-radius: 0; } }
+  #kz { position: fixed; inset: 0; z-index: 60; background: rgba(4,7,13,0); transition: background .5s ease; cursor: zoom-out; overflow: hidden; }
+  #kz.on { background: rgba(4,7,13,.94); }
+  html.zc-ok #kz { cursor: none; } html.zc-ok #kz .x { cursor: pointer; }   /* той самий курсор-коло з «−», що й у звичайному перегляді */
+  #kz img { position: fixed; left: 0; top: 0; transform-origin: 0 0; border-radius: 6px; background: #fff; box-shadow: 0 30px 90px rgba(0,0,0,.5); will-change: transform; }
+  #kz .x { position: fixed; top: 16px; right: 16px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(143,163,192,.35); background: rgba(7,11,20,.7); color: #D6DEEC; font: 400 18px/1 'Cascadia Mono', ui-monospace, monospace; cursor: pointer; opacity: 0; transition: opacity .4s; }
+  #kz.on .x { opacity: 1; } #kz .x:hover { border-color: #FF5224; color: #FF5224; }
   canvas.cells { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
   /* 14.12: посилання на живий сайт — видно, що клікабельне */
   a.live { color: var(--brand); text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; padding-bottom: 1px; transition: opacity .2s; }
@@ -351,9 +371,14 @@
       <h2 data-l="de">Schriften für die Website</h2>
       <p style="max-width:760px" data-l="en">One document for the developer: every text style with font, size and line height, plus brand colours, buttons and links, and how they look in real blocks.</p>
       <p style="max-width:760px" data-l="de">Ein Dokument für den Entwickler: jeder Textstil mit Schrift, Größe und Zeilenhöhe, dazu Markenfarben, Buttons und Links und wie sie in echten Blöcken aussehen.</p>
-      <div class="kit"><img data-src="case-vivere/type-1.jpg" alt="Vivere: type styles, desktop"><img data-src="case-vivere/type-2.jpg" alt="Vivere: type styles, mobile; buttons and colours"><img data-src="case-vivere/type-3.jpg" alt="Vivere: components in real blocks"></div>
+      
     </div>
   </section>
+  <div class="kitflow vv-cover">
+        <figure><figcaption><span data-l="en">Type styles · desktop</span><span data-l="de">Textstile · Desktop</span></figcaption><div class="sh"><img data-src="case-vivere/type-1.jpg" alt="Vivere: type styles, desktop"></div></figure>
+        <figure><figcaption><span data-l="en">Mobile, buttons and colours</span><span data-l="de">Mobil, Buttons und Farben</span></figcaption><div class="sh"><img data-src="case-vivere/type-2.jpg" alt="Vivere: type styles, mobile; buttons and colours"></div></figure>
+        <figure><figcaption><span data-l="en">Components in real blocks</span><span data-l="de">Komponenten in echten Blöcken</span></figcaption><div class="sh"><img data-src="case-vivere/type-3.jpg" alt="Vivere: components in real blocks"></div></figure>
+      </div>
 
   <section class="sec">
     <div class="label"><span data-l="en">Outcome</span><span data-l="de">Fazit</span></div>
@@ -413,7 +438,7 @@ document.querySelectorAll('.zoom[data-crop]').forEach(z => {
   const tips = () => { const L = TIP[document.documentElement.lang] || TIP.en; document.querySelectorAll('#secnav [data-tip]').forEach(s => s.innerHTML = L[s.dataset.tip]); };
   new MutationObserver(tips).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); tips();
   const stops = () => {
-    const ys = [...document.querySelectorAll('.intro, section, .moment, .next')]
+    const ys = [...document.querySelectorAll('.intro, section, .moment, .kitflow, .next')]
       .map(e => Math.round(e.getBoundingClientRect().top + scrollY)).sort((a, b) => a - b);
     const out = [0]; ys.forEach(y => { if (y - out[out.length - 1] > 120) out.push(y); });
     return out;
@@ -771,7 +796,7 @@ void main(){
 // 15.12: лайтбокс — будь-який екран відкривається на весь екран; ← → між екранами сторінки, Esc / клік — закрити
 (() => {
   const box = document.getElementById('lbx'), im = box.querySelector('img');
-  const SEL = 'img.shot, img.hero-shot, #grid img, .lp img, .kit img, .pgrid img, .phone .scr > img, .logos img';
+  const SEL = 'img.shot, img.hero-shot, #grid img, .lp img, .kit img, .kitflow img, .pgrid img, .phone .scr > img, .logos img';
   let list = [], cur = -1, lastFocus = null;
   const srcOf = el => el.currentSrc || el.getAttribute('src') || el.dataset.src;
   const collect = () => { list = [...document.querySelectorAll(SEL)].filter(el => !el.closest('#lbx') && srcOf(el)); list.forEach(el => el.classList.add('lbx-on')); };
@@ -875,6 +900,35 @@ void main(){
       p.classList.add('go'); const br = b.getBoundingClientRect(), ar = a.getBoundingClientRect(), k = br.width / ar.width;
       fly(a, { left: br.left, top: br.top + (br.height - ar.height * k) / 2, width: br.width }); };   // старт по центру «було» — рух рівно по горизонталі
     io.observe(p); });
+})();
+</script>
+<script>
+// 16.12 (Галя): перегляд аркуша UI-кіту на комп'ютері — випливає зі свого місця в центр, збільшується; мишка вгору-вниз веде аркуш
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;   // телефон/планшет — звичайний перегляд
+  document.querySelectorAll('.kitflow img').forEach(i => i.classList.add('lbx-on'));   // курсор-коло з «+»
+  let kz = null, im = null, src = null, y = 0, ty = 0, maxY = 0, raf = 0;
+  const target = () => { const r = src.getBoundingClientRect(), W = Math.min(innerWidth * .72, 1100), H = W * r.height / r.width;
+    return { W, H, left: (innerWidth - W) / 2, top: H < innerHeight - 80 ? (innerHeight - H) / 2 : 40 }; };
+  const at = (left, top, k) => 'translate(' + left + 'px,' + top + 'px) scale(' + k + ')';
+  const loop = () => { y += (ty - y) * .12; const t = target(); im.style.transform = at(t.left, t.top - y, 1); raf = Math.abs(ty - y) > .3 ? requestAnimationFrame(loop) : 0; };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+  const open = el => { src = el; const r = el.getBoundingClientRect(), t = target(); y = ty = 0; maxY = Math.max(0, t.H - (innerHeight - 80));
+    kz = document.createElement('div'); kz.id = 'kz'; kz.innerHTML = '<button class="x" type="button" aria-label="Close">✕</button>';
+    im = new Image(); im.src = el.currentSrc || el.src; im.alt = el.alt; im.style.width = t.W + 'px';
+    im.style.transform = at(r.left, r.top, r.width / t.W); kz.appendChild(im); document.body.appendChild(kz); document.documentElement.style.overflow = 'hidden';
+    el.style.visibility = 'hidden'; im.getBoundingClientRect();
+    im.style.transition = 'transform .8s cubic-bezier(.45,.05,.25,1)'; kz.classList.add('on'); im.style.transform = at(t.left, t.top, 1);
+    setTimeout(() => { if (im) im.style.transition = ''; }, 820); };
+  const close = () => { if (!kz) return; cancelAnimationFrame(raf); raf = 0; const r = src.getBoundingClientRect(), t = target(), k = kz, s = src;
+    im.style.transition = 'transform .7s cubic-bezier(.45,.05,.25,1)'; im.style.transform = at(r.left, r.top, r.width / t.W); k.classList.remove('on');
+    setTimeout(() => { k.remove(); s.style.visibility = ''; }, 720); kz = im = null; document.documentElement.style.overflow = ''; };
+  document.addEventListener('click', e => { const el = e.target.closest('.kitflow img'); if (el && !kz) { e.preventDefault(); e.stopPropagation(); open(el); } else if (kz && e.target.closest('#kz')) close(); }, true);
+  // поки аркуш відкритий — курсор-коло з «−» (над хрестиком — звичайна стрілка)
+  addEventListener('pointermove', e => { const zc = document.getElementById('zc'); if (!zc || !kz) return; const x = !!e.target.closest('#kz .x'); zc.classList.toggle('on', !x); zc.classList.add('out'); }, { passive: true });
+  addEventListener('mousemove', e => { if (!kz || !maxY) return; ty = maxY * Math.min(1, Math.max(0, (e.clientY - 60) / (innerHeight - 120))); kick(); }, { passive: true });
+  addEventListener('wheel', e => { if (!kz) return; e.preventDefault(); ty = Math.min(maxY, Math.max(0, ty + e.deltaY)); kick(); }, { passive: false });
+  addEventListener('keydown', e => { if (kz && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
 })();
 </script>
 </body>
