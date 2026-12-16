@@ -1622,7 +1622,14 @@ layout(); requestAnimationFrame(frame);
   #top #aboutnav span[data-l] { padding-bottom: 3px; }
 
   /* телефон: About — блок у кінці списку карток (там і так прокрутка) */
-  #maboutx { margin-top: 8px; padding-top: 28px; border-top: 1px solid #1C2740; }
+  /* 16.12 (Галя): на телефоні About — не блок під картками, а окрема панель під іконкою About (виїжджає справа, як Contact) */
+  #maboutx { position: fixed; inset: 0; z-index: 49; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; box-sizing: border-box; margin: 0; padding: 88px 24px 56px;
+    background: rgba(9,16,32,.98); transform: translateX(100%); visibility: hidden; transition: transform .55s cubic-bezier(.4,0,.2,1), visibility 0s .55s; }
+  #maboutx.on { transform: none; visibility: visible; transition: transform .55s cubic-bezier(.4,0,.2,1), visibility 0s; }
+  #maboutx .x { position: absolute; top: 32px; right: 24px; display: flex; align-items: center; gap: 10px; padding: 6px 0; background: none; border: 0; cursor: pointer;
+    font: 400 12px/1 'Cascadia Mono', ui-monospace, Consolas, monospace; letter-spacing: .04em; color: #8FA3C0; }
+  #maboutx .ic-x { display: grid; grid-template-columns: repeat(5, 2px); grid-auto-rows: 2px; gap: 1px; }
+  #maboutx .ic-x b { background: currentColor; } #maboutx .ic-x b.o { background: transparent; }
   #maboutx .photo { width: 100%; aspect-ratio: 3 / 4; margin: 16px 0 24px; }
   #maboutx .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
   #maboutx .lead { font: 400 19px/1.45 'avenir-next-world', 'Segoe UI', system-ui, sans-serif; color: #D6DEEC; margin: 0 0 28px; }
@@ -1677,7 +1684,7 @@ layout(); requestAnimationFrame(frame);
     onScroll(); }, 250);
   // About у меню: на комп'ютері — плавно вниз до About; на телефоні — до блоку About у кінці списку карток
   const goAbout = smooth => {
-    if (document.body.classList.contains('mob')) { const m = document.getElementById('maboutx'); if (m) m.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' }); return; }
+    if (document.body.classList.contains('mob')) { const m = document.getElementById('maboutx'); if (m) { m.scrollTop = 0; m.classList.add('on'); m.setAttribute('aria-hidden', 'false'); } return; }
     scrollTo({ top: innerHeight, behavior: smooth ? 'smooth' : 'auto' }); };
   nav.onclick = () => { if (root.classList.contains('jdscroll') || document.body.classList.contains('mob')) goAbout(true); nav.blur(); };
   // з кейсу за посиланням …#about — дочекатися кінця інтро й показати About
@@ -1689,9 +1696,16 @@ layout(); requestAnimationFrame(frame);
   // телефон: копія About у кінці списку карток
   setTimeout(() => { const mc = document.getElementById('mcards'); if (!mc || document.getElementById('maboutx')) return;
     const m = document.createElement('div'); m.id = 'maboutx';
-    m.innerHTML = ab.querySelector('.photo').outerHTML + '<p class="lead">' + ab.querySelector('.lead').innerHTML + '</p><dl>' + ab.querySelector('.facts').innerHTML + '</dl>'
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-hidden', 'true');
+    const cx = document.querySelector('#cpanel .x');
+    m.innerHTML = '<button class="x" type="button">' + (cx ? cx.querySelector('.ic-x').outerHTML : '') + '<span data-l="en">Close</span><span data-l="de">Schließen</span></button>'
+      + ab.querySelector('.photo').outerHTML + '<p class="lead">' + ab.querySelector('.lead').innerHTML + '</p><dl>' + ab.querySelector('.facts').innerHTML + '</dl>'
       + '<button type="button" class="talk">' + ab.querySelector('.talk').innerHTML + '</button>';
-    mc.appendChild(m); m.querySelector('.talk').onclick = talk;
+    document.body.appendChild(m);
+    const shut = () => { m.classList.remove('on'); m.setAttribute('aria-hidden', 'true'); };
+    m.querySelector('.x').onclick = shut;
+    m.querySelector('.talk').onclick = () => { shut(); talk(); };
+    addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
     const mp = m.querySelector('.photo'); const oc = mp.querySelector('canvas'); if (oc) oc.remove(); mp.classList.remove('pxon');
     if (window.jdAboutPx) window.jdAboutPx(mp);
   }, 800);
