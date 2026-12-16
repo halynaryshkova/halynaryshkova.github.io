@@ -84,6 +84,14 @@
   .top a.back:hover .ic-bk { transform: translateX(-4px); }
   .top a.back:hover .ic-bk b:not(.o) { background: var(--brand); }
   .top .pg { opacity: .6; }
+  /* 16.12 (Галя): стрілка «назад» довша (12 кубиків) і з більшою зоною кліку; така ж стрілка внизу кейсу — «All projects» */
+  .ic-bk { grid-template-columns: repeat(12, 2px) !important; }
+  .top a.back { padding: 12px 18px 12px 0; margin: -6px 0; }
+  .next .nl { display: flex; flex-direction: column; gap: 28px; }
+  .next a.bk2 { display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px 10px 0; font: 400 13px/1 var(--f-mono); letter-spacing: .04em; color: var(--mute); text-decoration: none; transition: color .3s; }
+  .next a.bk2:hover { color: var(--ink); }
+  .next a.bk2:hover .ic-bk { transform: translateX(-4px); }
+  .next a.bk2:hover .ic-bk b:not(.o) { background: var(--brand); }
 
   /* обкладинка */
   .cover { position: relative; aspect-ratio: 1440 / 900; border-radius: 6px; overflow: hidden; }
@@ -261,7 +269,7 @@
 <div class="wrap">
 
   <div class="top">
-    <a href="./" class="back" aria-label="Back to portfolio" title="Back to portfolio"><i class="ic-bk"><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b></i></a>
+    <a href="./" class="back" aria-label="Back to portfolio" title="Back to portfolio"><i class="ic-bk"><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b></i></a>
     <div class="right">
       <a class="abt" href="./#about"><i class="ic-ab" aria-hidden="true"></i><span data-l="en">About</span><span data-l="de">Über mich</span></a>
       <button type="button" class="ct" data-contact><i class="ic-ml"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b class="o"></b><b></b><b></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i><span>Contact</span></button>
@@ -386,7 +394,7 @@
       </div>    </div>
   </section>
 
-  <div class="next"><span class="label"><span data-l="en">More projects</span><span data-l="de">Weitere Projekte</span></span><div class="pick"><a href="case-immotion.html">Immotion →</a><a href="case-vivere.html">Vivere →</a></div></div>
+  <div class="next"><div class="nl"><span class="label"><span data-l="en">More projects</span><span data-l="de">Weitere Projekte</span></span><a class="bk2" href="./"><i class="ic-bk"><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b><b class="o"></b></i><span data-l="en">All projects</span><span data-l="de">Alle Projekte</span></a></div><div class="pick"><a href="case-immotion.html">Immotion →</a><a href="case-vivere.html">Vivere →</a></div></div>
 </div>
 
 <script>
